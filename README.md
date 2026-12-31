@@ -125,6 +125,8 @@ There are other GUIs for smolvm, and one of them may suit you better depending o
 
 VMStudio focuses on Windows, on checkpoints and branching, and on an English and Japanese UI.
 
+VMStudio is a separate app rather than a fork of Smol Studio. It centers on managing VMs instead of containers, and in the long run it may support backends other than smolvm. For now it only supports smolvm, and there's no decision yet on which backends to add or when.
+
 ## Building
 
 Requirements:

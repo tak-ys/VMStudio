@@ -118,12 +118,14 @@ smolvm の GUI はほかにもあり、OS や用途によってはそちらの�
 
 | プロジェクト | 対応する OS | 内容 |
 |---|---|---|
-| [Smol Studio](https://github.com/smol-machines/smol-studio) | macOS(Apple Silicon)、Linux x86_64 | smolvm の開発元による公式のデスクトップアプリ。コンテナーが中心 |
+| [Smol Studio](https://github.com/smol-machines/smol-studio) | macOS(Apple Silicon)、Linux x86_64 | smolvm の開発元による公式のデスクトップアプリ。コンテナが中心 |
 | [SmolVM Desktop(atomicdotdev)](https://github.com/atomicdotdev/smolvm-desktop) | macOS、Linux、Windows(ソースからビルド) | VM・イメージ・パック・ボリューム・VM 内のファイルを扱うデスクトップアプリ |
 | [SmolVM Desktop(43622283)](https://github.com/43622283/smolvm-desktop) | Linux と Windows のインストーラー。macOS はソースからビルド | 上のプロジェクトをもとに、smolvm 1.45 に対応させたもの |
 | [SmolVM Manager](https://github.com/evemarco/smolvm-manager) | Linux のホスト | Web ベースの管理画面 |
 
 VMStudio は、Windows での使いやすさ、チェックポイントと分岐、日本語と英語の画面に力を入れています。
+
+Smol Studio のフォークではなく、別のアプリとして作っています。コンテナではなく VM の管理を中心にし、将来は smolvm 以外の実行基盤にも対応できるようにしたいと考えているためです。いま対応しているのは smolvm だけで、ほかの基盤や時期は決まっていません。
 
 ## ビルド
 
