@@ -1,0 +1,36 @@
+[licenses]
+allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
+
+# Slint 1.19.1 Windows GUI dependency graph.
+# The full cross-target audit sees Skia and bindgen via non-Windows targets.
+# The Windows shell uses winit and femtovg.
+# Automated GUI tests use the software renderer after the display hang incident.
+exceptions = [
+    { crate = "arrayref@0.3.9", allow = ["BSD-2-Clause"] },
+    { crate = "bindgen@0.73.2", allow = ["BSD-3-Clause"] },
+    { crate = "clipboard-win@5.4.3", allow = ["BSL-1.0"] },
+    { crate = "error-code@3.4.0", allow = ["BSL-1.0"] },
+    { crate = "foldhash@0.2.0", allow = ["Zlib"] },
+    { crate = "i-slint-backend-selector@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-backend-testing@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-backend-winit@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-common@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-compiler@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-core@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-core-macros@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-renderer-skia@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-renderer-femtovg@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "i-slint-renderer-software@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "libloading@0.8.9", allow = ["ISC"] },
+    { crate = "slint@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "slint-build@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "slint-macros@1.19.1", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
+    { crate = "slotmap@1.1.1", allow = ["Zlib"] },
+    { crate = "tiny-skia@0.11.4", allow = ["BSD-3-Clause"] },
+    { crate = "tiny-skia@0.12.0", allow = ["BSD-3-Clause"] },
+    { crate = "tiny-skia-path@0.11.4", allow = ["BSD-3-Clause"] },
+    { crate = "tiny-skia-path@0.12.0", allow = ["BSD-3-Clause"] },
+]
+
+[licenses.private]
+ignore = true

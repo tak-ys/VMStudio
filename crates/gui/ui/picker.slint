@@ -1,0 +1,95 @@
+import { RoundedBand } from "rounded-band.slint";
+import { Theme } from "theme.slint";
+import { IconButton } from "feedback.slint";
+import { BodyText } from "typography.slint";
+import { TemplateRow } from "models.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export component PickerButton inherits FocusScope {
+    in property <string> value;
+    in property <string> label;
+    in property <string> hint: root.value;
+    in property <string> placeholder;
+    in property <length> max-caption-width: Theme.menu-width;
+    in property <bool> expanded;
+    callback open(length, length, length);
+    function activate() { if self.enabled { self.focus(); self.open(self.absolute-position.x, self.absolute-position.y + self.height, self.width); } }
+    accessible-role: combobox; accessible-label: root.label; accessible-value: caption.text;
+    accessible-enabled: self.enabled; accessible-expandable: true; accessible-expanded: expanded;
+    accessible-action-expand => { root.activate(); }
+    accessible-action-default => { root.activate(); }
+    height: Theme.control-height;
+    width: min(root.max-caption-width, Theme.menu-width, caption.preferred-width + Theme.control-height + Theme.space-12);
+    key-pressed(e) => { if e.text == Key.DownArrow || e.text == Key.Return || e.text == Key.Space { root.activate(); return accept; } reject }
+    Rectangle {
+        border-radius: Theme.radius-4; border-width: Theme.unit-1; background: Theme.control-surface;
+        border-color: root.has-focus ? Theme.focus-stroke : Theme.card-border;
+        caption := BodyText { x: Theme.space-10; width: parent.width - Theme.control-height - self.x;
+            text: root.value == "" ? root.placeholder : root.value; overflow: elide; }
+        Image { x: parent.width - Theme.space-16; y: (parent.height - self.height)/2;
+            width: Theme.space-8; height: self.width; source: @image-url("icons/picker-arrow.svg");
+            colorize: Theme.text-secondary; accessible-role: none; }
+        TouchArea { enabled: root.enabled; clicked => { root.activate(); } }
+        Tooltip { text: @markdown("\{root.hint}"); }
+    }
+}
+export component PickerList inherits FocusScope {
+    in property <[TemplateRow]> rows;
+    in property <string> first;
+    in property <string> unavailable-reason;
+    in property <int> selected;
+    private property <int> cursor;
+    in property <bool> has-first: true;
+    in property <int> history-count;
+    private property <int> offset: has-first ? 1 : 0;
+    callback forget(int);
+    callback choose(int);
+    callback dismiss();
+    height: min(root.rows.length + offset, 7) * Theme.control-height + 2 * Theme.unit-1;
+    init => { cursor = max(0, selected + offset); root.focus(); }
+    changed cursor => {
+        let top = self.cursor * Theme.control-height;
+        if top < -scroll.content-y { scroll.content-y = -top; }
+        else if top + Theme.control-height > -scroll.content-y + scroll.visible-height {
+            scroll.content-y = scroll.visible-height - top - Theme.control-height;
+        }
+    }
+    key-pressed(e) => {
+        if e.text == Key.Escape || e.text == Key.Tab || e.text == Key.Backtab { root.dismiss(); return accept; }
+        if e.text == Key.DownArrow { cursor = min(rows.length + offset - 1, cursor + 1); return accept; }
+        if e.text == Key.UpArrow { cursor = max(0, cursor - 1); return accept; }
+        if e.text == Key.Return || e.text == Key.Space {
+            if cursor < offset || rows[cursor - offset].usable { root.choose(cursor - offset); } return accept;
+        }
+        reject
+    }
+    surface := Rectangle {
+        border-radius: Theme.radius-4; border-width: Theme.unit-1; border-color: Theme.card-border; background: Theme.control-surface;
+        scroll := ScrollView {
+            x: Theme.unit-1; y: self.x; width: parent.width - 2*self.x; height: parent.height - 2*self.y; content-width: self.visible-width;
+            VerticalLayout { alignment: start; spacing: 0;
+                for i in root.rows.length + offset: Rectangle {
+                    property <string> label: i < root.offset ? root.first : root.rows[i - root.offset].label;
+                    property <bool> usable: i < root.offset || root.rows[i - root.offset].usable;
+                    property <bool> can-forget: i >= root.offset && i - root.offset < root.history-count;
+                    height: Theme.control-height;
+                    if root.cursor == i || touch.has-hover: RoundedBand {
+                        surface-top: scroll.absolute-position.y; surface-height: scroll.height;
+                        radius: surface.border-radius - surface.border-width; fill: Theme.row-selected;
+                    }
+                    accessible-role: list-item; accessible-label: self.label; accessible-enabled: usable;
+                    accessible-description: usable ? "" : root.unavailable-reason;
+                    accessible-action-default => { if usable { root.choose(i - root.offset); } }
+                    BodyText { x: Theme.space-8; width: parent.width - 2*self.x - (parent.can-forget ? Theme.control-height : 0); text: parent.label; overflow: elide; color: parent.usable ? Theme.text-primary : Theme.dim-text; }
+                    touch := TouchArea { enabled: parent.usable; clicked => { root.choose(i - root.offset); } }
+                    if i >= root.offset && i - root.offset < root.history-count: IconButton {
+                        x: parent.width - self.width; width: Theme.control-height; glyph: "dismiss";
+                        label: @tr("UI" => "Remove {0} from image history", parent.label);
+                        clicked => { root.forget(i - root.offset); }
+                    }
+                    Tooltip { text: @markdown("\{!parent.usable && root.unavailable-reason != "" ? root.unavailable-reason : parent.can-forget ? parent.label : i >= root.offset && root.rows[i - root.offset].value != "" ? root.rows[i - root.offset].value : parent.label}"); }
+                }
+            }
+        }
+    }
+}

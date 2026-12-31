@@ -1,0 +1,109 @@
+import { PickerButton } from "picker.slint";
+import { RoundedBand } from "rounded-band.slint";
+import { HelpButton } from "help.slint";
+import { TemplateTable } from "template-table.slint";
+import { BodyText } from "typography.slint";
+import { VmActions } from "vm-actions.slint";
+import { AboutSlint, ScrollView } from "std-widgets.slint";
+import { Theme } from "./theme.slint";
+import { ReferenceButton as Button, TextBox as LineEdit, InfoBar } from "./feedback.slint";
+import { TemplateRow } from "./models.slint";
+
+export component TemplateWarning inherits InfoBar {
+    in property <bool> simulation;
+    warning: true; closeable: false; heading: @tr("UI" => "Couldn't read templates");
+    description: @tr("UI" => "Check the file contents and read permissions, then reopen VMStudio.");
+    detail-text: root.simulation ? "%APPDATA%\\VMStudio\\simulation\\templates.json" : "%APPDATA%\\VMStudio\\templates.json";
+}
+
+component SettingRow inherits Rectangle {
+    in property <string> label;
+    in property <string> explanation;
+    in property <bool> last;
+    in property <length> requested-width;
+    out property <length> field-width: max(self.width / 2 - 2 * Theme.space-12,
+        min(requested-width, self.width - heading.preferred-width - 3 * Theme.space-12));
+    height: Theme.form-row-height;
+    heading := HorizontalLayout { x: Theme.space-12; width: parent.width - root.field-width - 3 * self.x; height: parent.height;
+        cross-axis-alignment: center; alignment: start; spacing: Theme.space-6;
+        BodyText { text: root.label; color: Theme.text-secondary; }
+        if root.explanation != "": HelpButton { label: @tr("UI" => "About the executable and VM storage"); explanation: root.explanation; }
+    }
+    HorizontalLayout { x: parent.width - self.width - Theme.space-12; width: root.field-width;
+        height: parent.height; spacing: Theme.space-6; cross-axis-alignment: center; @children }
+    if !last: Rectangle { y: parent.height - self.height; height: Theme.unit-1; background: Theme.grid-line; }
+    if last: RoundedBand {
+        y: parent.height - self.height; height: Theme.unit-1;
+        surface-top: root.absolute-position.y; surface-height: root.height;
+        radius: Theme.radius-6 - Theme.unit-1; fill: Theme.grid-line;
+    }
+}
+export component SettingsPage inherits ScrollView {
+    content-width: self.visible-width;
+    in-out property <string> path;
+    in property <string> active-version;
+    in property <[TemplateRow]> executables;
+    in property <string> selected-label;
+    in property <bool> selected-available;
+    in property <bool> probing;
+    in property <bool> expanded;
+    callback show-picker(length,length,length);
+    callback forget(string);
+    in property <bool> simulation;
+    in property <bool> interactive: true;
+    in property <[TemplateRow]> templates;
+    in property <string> template-message;
+    in property <bool> unreadable;
+    callback browse();
+    in-out property <int> chosen: -1;
+    callback rename-template(int,string);
+    callback delete-template(int);
+    callback answer(bool);
+    VerticalLayout {padding:Theme.space-16; spacing:Theme.space-12; alignment: start;
+        HorizontalLayout { height: Theme.control-height; spacing: Theme.space-10; cross-axis-alignment: center;
+            BodyText { text: @tr("UI" => "Settings"); font-size: Theme.heading-size; font-weight: 600; horizontal-stretch: 1; }
+            if !root.simulation: Button { text: @tr("UI" => "Cancel"); clicked => { root.answer(false); } }
+            if !root.simulation: settings-apply := Button { accessible-id: "settings-apply"; primary: true; text: @tr("UI" => "Apply settings"); reason: @tr("UI" => "Select or browse for smolvm.exe."); enabled:root.selected-available && root.interactive && !root.probing; clicked => { root.answer(true); } }
+        }
+        Rectangle {
+            height: (root.simulation ? 2 : 3) * Theme.form-row-height + 2 * Theme.unit-1;
+            border-width: Theme.unit-1; border-color: Theme.grid-line; border-radius: Theme.radius-6; background: Theme.card-surface;
+            VerticalLayout { padding: Theme.unit-1; spacing: 0;
+                SettingRow { label: "smolvm"; BodyText { text: root.simulation ? @tr("UI" => "Simulation") : root.active-version == "" ? "—" : root.active-version; } }
+                if !root.simulation: executable-row := SettingRow {
+                    requested-width: Theme.menu-width + Theme.space-6 + browse-button.width;
+                    label: @tr("UI" => "Executable");
+                    explanation: @tr("UI" => "Download smolvm from https://github.com/smol-machines/smolvm/releases. Each version uses its own VM storage.");
+                    settings-path := PickerButton { accessible-id: "settings-path"; label: @tr("UI" => "Executable");
+                        max-caption-width: executable-row.field-width - Theme.space-6 - browse-button.width;
+                        value: root.selected-label; placeholder: @tr("UI" => "Select an executable"); expanded: root.expanded;
+                        enabled: root.interactive && !root.probing && root.executables.length > 0;
+                        open(x,y,w) => { root.show-picker(x,y,w); }
+                    }
+                    browse-button := Button { text: @tr("UI" => "Browse…"); enabled: root.interactive && !root.probing; clicked => { root.browse(); } }
+                }
+                SettingRow { last: true; label: @tr("UI" => "Activity log"); BodyText { text: root.simulation ? "%LOCALAPPDATA%\\VMStudio\\simulation\\logs" : "%LOCALAPPDATA%\\VMStudio\\logs"; wrap: word-wrap; } }
+            }
+        }
+        for entry in root.executables: HorizontalLayout {
+            height: entry.usable ? 0 : Theme.control-height; visible: !entry.usable;
+            spacing: Theme.space-8;
+            BodyText { text: @tr("UI" => "File not found: {0}", entry.label); overflow: elide; horizontal-stretch: 1; }
+            Button { text: @tr("UI" => "Remove from list"); clicked => { root.forget(entry.value); } }
+        }
+        BodyText { text: @tr("UI" => "Templates"); font-weight: 600; }
+        if root.templates.length == 0 && root.template-message == "": BodyText { text: @tr("UI" => "No templates yet."); color: Theme.text-secondary; }
+        TemplateTable { rows: root.templates; interactive: root.interactive; selected(i) => { root.chosen = root.chosen == i ? -1 : i; } }
+        if root.chosen >= 0: Text { text: @tr("UI" => "New template name"); }
+        if root.chosen >= 0: HorizontalLayout {
+            rename := LineEdit { label: @tr("UI" => "New template name"); placeholder-text: @tr("UI" => "New name"); }
+            Button { text: @tr("UI" => "Rename"); clicked => { root.rename-template(root.chosen,rename.text); } }
+            Button { destructive: true; return-focus: "template-delete"; text: @tr("UI" => "Delete template…"); clicked => { VmActions.focus-target = self.return-focus; root.delete-template(root.chosen); } }
+        }
+        if root.unreadable: TemplateWarning { simulation: root.simulation; interactive: root.interactive; }
+        if !root.unreadable && root.template-message != "": BodyText { text: root.template-message; wrap: word-wrap; }
+        Text { text: @tr("UI" => "About VMStudio"); font-weight: 600; }
+        Text { text: "VMStudio 0.1.0"; }
+        AboutSlint { width: min(root.visible-width - 2 * Theme.space-16, Theme.about-width); horizontal-stretch: 0; }
+    }
+}

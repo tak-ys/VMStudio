@@ -1,0 +1,13 @@
+export struct Draft { name: string, image: string, cpu: string, memory: string, network: bool, destinations: string, storage: string, overlay: string }
+export enum StatusTone { stopped, busy, running, unknown, created }
+
+export struct DiskField { value: string, display: string, reason: string }
+export struct RowInfo {
+    storage: DiskField, overlay: DiskField, grow-block: string,
+    template-draft: Draft, checkpoint-count: int, name: string, status: string, reason: string, blocked: string, tone: StatusTone, image: string, cpu: string, memory: string,
+    branchable: bool, parent-name: string, children: [string], network-editable: bool,
+    destination-draft: string, network-snapshot: string, destination-editable: bool, network-fields: [string],
+    network-configured: bool, network-plain: bool, network-known: bool, network-on: bool, running: bool,
+    start: bool, stop: bool, delete-allowed: bool, delete-note: string, checkpoint-block: string, uncertain: bool,
+}
+export struct TemplateRow { label: string, usable: bool, value: string }

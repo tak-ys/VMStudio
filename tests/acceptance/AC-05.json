@@ -1,0 +1,83 @@
+{
+  "id": "AC-05",
+  "covers": [
+    "R-REC-1",
+    "R-REC-2",
+    "R-REC-3"
+  ],
+  "title": "CLI 実行中の強制終了後、再起動しても操作は再送されずロックが残る",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      },
+      {
+        "name": "vmstudio-b",
+        "state": "running"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": true
+      }
+    },
+    {
+      "do": "crashRestart",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Unknown",
+          "vmstudio-b": "Unknown"
+        },
+        "locked": {
+          "vmstudio-a": true,
+          "vmstudio-b": false
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "display": {
+          "vmstudio-b": "Running"
+        },
+        "locked": {
+          "vmstudio-a": true
+        },
+        "offered": {
+          "vmstudio-a": []
+        },
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    },
+    {
+      "do": "complete",
+      "vm": "vmstudio-a",
+      "outcome": "success",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Running"
+        },
+        "locked": {
+          "vmstudio-a": false
+        },
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    }
+  ]
+}

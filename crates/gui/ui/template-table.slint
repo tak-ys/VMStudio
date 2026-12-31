@@ -1,0 +1,20 @@
+import { Theme } from "theme.slint";
+import { BodyText } from "typography.slint";
+import { IconButton } from "feedback.slint";
+import { TemplateRow } from "models.slint";
+
+export component TemplateTable inherits VerticalLayout {
+    in property <[TemplateRow]> rows;
+    in property <bool> interactive;
+    callback selected(int);
+    spacing: 0; alignment: start;
+    for row[i] in rows: Rectangle {
+        height: Theme.checkpoint-row-height; background: Theme.card-surface;
+        HorizontalLayout {
+            padding-left: Theme.space-12; padding-right: Theme.space-8; spacing: Theme.space-8; cross-axis-alignment: center;
+            BodyText { text: row.label; horizontal-stretch: 1; overflow: elide; }
+            IconButton { glyph: Theme.icon-more; label: @tr("UI" => "More actions for {0}", row.label); enabled: root.interactive; clicked => { root.selected(i); } }
+        }
+        Rectangle { height: Theme.unit-1; y: parent.height - self.height; background: Theme.grid-line; }
+    }
+}

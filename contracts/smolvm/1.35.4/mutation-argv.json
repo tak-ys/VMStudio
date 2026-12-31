@@ -1,0 +1,14 @@
+{
+  "create_builtin_off": ["--state-dir", "<STATE_DIR>", "machine", "create", "--name", "vmstudio-a", "--cpus", "1", "--mem", "512"],
+  "create_builtin_on": ["--state-dir", "<STATE_DIR>", "machine", "create", "--name", "vmstudio-a", "--cpus", "2", "--mem", "768", "--net"],
+  "create_image_on": ["--state-dir", "<STATE_DIR>", "machine", "create", "--name", "vmstudio-a", "--image", "alpine:3.20", "--cpus", "1", "--mem", "512", "--net"],
+  "create_image_off": ["--state-dir", "<STATE_DIR>", "machine", "create", "--name", "vmstudio-a", "--image", "alpine:3.20", "--cpus", "1", "--mem", "512"],
+  "start": ["--state-dir", "<STATE_DIR>", "machine", "start", "--name", "vmstudio-a", "--branchable"],
+  "freeze_branch": ["--state-dir", "<STATE_DIR>", "machine", "branch", "--from", "vmstudio-a", "--name", "vmstudio-b", "--freeze-source"],
+  "net_on": ["--state-dir", "<STATE_DIR>", "machine", "update", "--name", "vmstudio-a", "--net"],
+  "net_off": ["--state-dir", "<STATE_DIR>", "machine", "update", "--name", "vmstudio-a", "--no-net"],
+  "stop": ["--state-dir", "<STATE_DIR>", "machine", "stop", "--name", "vmstudio-a"],
+  "delete": ["--state-dir", "<STATE_DIR>", "machine", "delete", "--name", "vmstudio-a", "--force"],
+  "checkpoint": ["--state-dir", "<STATE_DIR>", "machine", "checkpoint", "--name", "vmstudio-a", "-o", "<CHECKPOINT_FILE>"],
+  "create_from": ["--state-dir", "<STATE_DIR>", "machine", "create", "--name", "vmstudio-a", "--from", "<CHECKPOINT_FILE>"]
+}

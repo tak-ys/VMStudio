@@ -1,0 +1,55 @@
+{
+  "id": "AC-02",
+  "covers": [
+    "R-OP-2",
+    "R-EXT-1"
+  ],
+  "title": "古い表示に基づく操作は発行されない",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped"
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ]
+        }
+      }
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-a",
+      "op": "start"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": false,
+        "display": {
+          "vmstudio-a": "Running"
+        },
+        "error": "stateChanged",
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    }
+  ]
+}

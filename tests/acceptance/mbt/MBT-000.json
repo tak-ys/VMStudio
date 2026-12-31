@@ -1,0 +1,550 @@
+{
+  "id": "MBT-000",
+  "covers": [
+    "vm-lifecycle"
+  ],
+  "title": "Quint で生成したトレース(trace_0.itf.json)",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": []
+  },
+  "steps": [
+    {
+      "do": "refresh",
+      "vm": "vmstudio-b",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Unknown",
+          "vmstudio-b": "Absent"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [],
+          "vmstudio-b": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-a",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Absent",
+          "vmstudio-b": "Absent"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "create"
+          ],
+          "vmstudio-b": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-a",
+      "op": "create",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Absent",
+          "vmstudio-b": "Absent"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "create"
+          ],
+          "vmstudio-b": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-b",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Absent",
+          "vmstudio-b": "Absent"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "create"
+          ],
+          "vmstudio-b": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "crashRestart",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Unknown",
+          "vmstudio-b": "Unknown"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [],
+          "vmstudio-b": []
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-b",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Unknown",
+          "vmstudio-b": "Absent"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [],
+          "vmstudio-b": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-a",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Absent"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-b",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Absent"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-b",
+      "op": "create",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Absent"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-b",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-b",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-b",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-b",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-a",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": true,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 1,
+          "vmstudio-b": 0
+        },
+        "dispatched": true
+      }
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": true,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 1,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "complete",
+      "vm": "vmstudio-a",
+      "outcome": "success",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Running",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "stop"
+          ],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 1,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "stop",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Running",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": true,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 2,
+          "vmstudio-b": 0
+        },
+        "dispatched": true
+      }
+    },
+    {
+      "do": "complete",
+      "vm": "vmstudio-a",
+      "outcome": "success",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 2,
+          "vmstudio-b": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-a",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped",
+          "vmstudio-b": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false,
+          "vmstudio-b": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 2,
+          "vmstudio-b": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[package]
+license.workspace = true
+name = "vmstudio-gallery"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "vmstudio-gallery"
+path = "src/main.rs"
+required-features = ["gallery"]
+
+[features]
+gallery = ["dep:windows-sys", "dep:slint", "dep:slint-build", "dep:i-slint-backend-testing"]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", optional = true, features = ["Win32_Globalization"] }
+slint = { version = "=1.19.1", optional = true, default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software"] }
+i-slint-backend-testing = { version = "=1.19.1", optional = true, features = ["renderer-software"] }
+
+[target.'cfg(windows)'.build-dependencies]
+slint-build = { version = "=1.19.1", optional = true }

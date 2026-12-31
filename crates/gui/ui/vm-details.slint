@@ -1,0 +1,212 @@
+import { HelpButton, HelpTip, TipSource } from "help.slint";
+import { BodyText, LineLabel, MonoValue } from "typography.slint";
+import { DeniedConnections } from "events.slint";
+import { DestinationEditor } from "destinations.slint";
+import { VmActions } from "vm-actions.slint";
+import { PageScroll } from "page-scroll.slint";
+import { ReferenceButton, TextBox, IconButton, FlatButton } from "feedback.slint";
+import { CheckpointItems, CheckpointRow } from "checkpoints.slint";
+import { Theme } from "theme.slint";
+import { StatusDot } from "status-dot.slint";
+import { RowInfo, StatusTone } from "models.slint";
+
+component Field inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> mono: true;
+    in property <bool> last;
+    height: Theme.grid-row-height - (last ? Theme.unit-1 : Theme.unit-0);
+    key-cell := Rectangle { x: 0; y: 0; width: parent.width/2; height: parent.height;
+        BodyText { x: Theme.space-12; width: parent.width - 2 * self.x; text: root.label; height: Theme.body-line;
+            y: (parent.height - self.height - (root.last ? Theme.unit-0 : Theme.unit-1))/2; color: Theme.text-secondary; }
+    }
+    value-cell := Rectangle { x: parent.width/2; y: 0; width: parent.width/2; height: parent.height;
+        if root.mono: MonoValue { x: Theme.space-12; width: parent.width - 2 * self.x; text: root.value; }
+        if !root.mono: BodyText { x: Theme.space-12; width: parent.width - 2 * self.x;
+            text: root.value; overflow: elide;
+        }
+    }
+    if !last: Rectangle { y: parent.height - self.height; height: Theme.unit-1; background: Theme.grid-line; }
+    @children
+}
+export enum DetailTab { overview, checkpoints }
+
+export component VmDetails inherits VerticalLayout {
+    in-out property <DetailTab> tab: DetailTab.overview;
+    private property <string> vm-name: current.name;
+    in-out property <string> draft-name;
+    changed vm-name => {
+        body.content-y = 0;
+    }
+    function show-checkpoints() {
+        tab = DetailTab.checkpoints;
+        if draft-name == "" { draft-name = VmActions.suggest-checkpoint-name(); }
+        body.content-y = 0;
+    }
+    callback refresh();
+    callback open-menu(length, length);
+    in property <int> menu-request;
+    changed menu-request => { if more.enabled { more.clicked(); } }
+    callback select-child(string);
+    in property <RowInfo> current;
+    in property <bool> interactive;
+    in property <string> checkpoint-warning;
+    private property <string> save-block: root.checkpoint-warning != "" ? root.checkpoint-warning
+        : !root.current.running ? @tr("UI" => "Start the VM to create a checkpoint.")
+        : !root.current.stop ? @tr("UI" => "Wait for the operation to finish.") : "";
+    in property <string> usage-text;
+    in property <string> usage-description;
+    in property <[CheckpointRow]> checkpoints;
+    padding: Theme.space-16; spacing: Theme.space-10;
+    detail-header := Rectangle {
+        // Preserve the name and status above the actions in a narrow pane.
+        private property <bool> stacked: self.width < buttons.preferred-width + status-label.preferred-width + Theme.detail-title-space;
+        height: self.stacked ? 2 * Theme.control-height + Theme.space-8 : Theme.control-height;
+        HorizontalLayout {
+            x: 0; y: 0;
+            width: parent.stacked ? parent.width : parent.width - buttons.width - Theme.space-10;
+            height: Theme.control-height; cross-axis-alignment: center; spacing: Theme.space-10;
+            StatusDot { tone: root.current.tone; }
+            BodyText { text: root.current.name; font-size: Theme.heading-size; font-weight: 600; overflow: elide; horizontal-stretch: 0; }
+            status-label := LineLabel { text: root.current.status; foreground: Theme.text-secondary; width: self.preferred-width; }
+            Rectangle { horizontal-stretch: 1; }
+        }
+        buttons := HorizontalLayout {
+            width: self.preferred-width; height: Theme.control-height;
+            x: parent.width - self.width; y: parent.height - self.height;
+            cross-axis-alignment: center; spacing: Theme.space-10;
+            if root.current.uncertain: ReferenceButton { enabled: root.interactive; return-focus: "release:" + root.vm-name; text: @tr("UI" => "Unlock…"); clicked => { VmActions.focus-target = self.return-focus; VmActions.ask-release(); } }
+            if !root.current.uncertain: detail-power := ReferenceButton { accessible-id: "detail-power"; text: root.current.stop || root.current.tone == StatusTone.unknown ? @tr("UI" => "Stop") : @tr("UI" => "Start"); primary: true;
+                paint-enabled: (root.current.start || root.current.stop); enabled: root.interactive && self.paint-enabled;
+                reason: root.current.blocked;
+                clicked => { if root.current.stop { VmActions.stop-vm(root.current.name); } else { VmActions.start-vm(root.current.name); } } }
+            detail-terminal := ReferenceButton { accessible-id: "detail-terminal"; width: Theme.terminal-button-width; reason: @tr("UI" => "Available for a running VM."); text: @tr("UI" => "Terminal"); label: @tr("UI" => "Open terminal"); paint-enabled: root.current.running && root.current.stop; enabled: root.interactive && self.paint-enabled;
+                clicked => { VmActions.open-terminal(root.vm-name); } }
+            detail-checkpoint := ReferenceButton { accessible-id: "detail-checkpoint"; visible: VmActions.supports-checkpoints; reason: root.save-block; text: @tr("UI" => "Create checkpoint"); paint-enabled: root.current.running && root.current.stop && root.checkpoint-warning == ""; enabled: root.interactive && self.paint-enabled;
+                clicked => { root.show-checkpoints(); } }
+            more := IconButton { accessible-id: "detail-more"; return-focus: "header:" + root.vm-name; glyph: Theme.icon-more; label: @tr("UI" => "More actions for this VM"); enabled: root.interactive;
+                clicked => { VmActions.focus-target = more.return-focus; root.open-menu(more.absolute-position.x + more.width, more.absolute-position.y + more.height); } }
+        }
+    }
+    if root.current.parent-name != "": BodyText { text: @tr("UI" => "Branched from: {0}", root.current.parent-name); }
+    if root.current.children.length > 0: HorizontalLayout { alignment: start; spacing: Theme.space-8;
+        BodyText { text: @tr("UI" => "Branches"); }
+        for child in root.current.children: ReferenceButton { text: child; enabled: root.interactive; clicked => { root.select-child(child); } }
+    }
+    if root.current.reason != "": BodyText { text: root.current.reason; color: root.current.tone == StatusTone.unknown ? Theme.status-unknown : Theme.text-primary; height: self.preferred-height <= Theme.body-line + Theme.unit-1 ? Theme.body-line : self.preferred-height; wrap: word-wrap; }
+    tab-strip := VerticalLayout {
+        spacing: 0;
+        HorizontalLayout { height: Theme.navigation-row-height; alignment: start; spacing: Theme.space-16;
+            tab-overview := FlatButton { accessible-id: "tab-overview"; height: Theme.navigation-row-height; tab: true; paint-enabled: true; text: @tr("UI" => "Overview"); selected: root.tab == DetailTab.overview; enabled: root.interactive;
+                clicked => { root.tab = DetailTab.overview; body.content-y = 0; } }
+            tab-checkpoints := FlatButton { accessible-id: "tab-checkpoints"; visible: VmActions.supports-checkpoints; height: Theme.navigation-row-height; tab: true; paint-enabled: true; text: @tr("UI" => "Checkpoints ({0})", root.current.checkpoint-count); selected: root.tab == DetailTab.checkpoints; enabled: root.interactive;
+                clicked => { root.show-checkpoints(); } }
+            Rectangle {
+                visible: VmActions.supports-checkpoints; width: Theme.help-size;
+                HelpButton { y: (parent.height - self.height)/2; enabled: root.interactive;
+                    label: @tr("UI" => "About checkpoints");
+                    explanation: @tr("UI" => "Save the current state of a VM. You can create another VM from that checkpoint. The original VM is preserved."); }
+            }
+        }
+        Rectangle { height: Theme.unit-1; background: Theme.border-subtle; }
+    }
+    body := PageScroll {
+        VerticalLayout {
+            spacing: Theme.space-12; alignment: start;
+            if root.tab == DetailTab.overview: VerticalLayout {
+                spacing: Theme.space-12 + Theme.unit-2; alignment: start;
+                overview-table := Rectangle {
+                    height: (VmActions.supports-disks ? 7 : 5) * Theme.grid-row-height + Theme.unit-1;
+                    border-color: Theme.grid-line; border-width: Theme.unit-1; border-radius: Theme.radius-6;
+                    Rectangle {
+                        x: parent.border-width; y: self.x;
+                        width: parent.width - 2 * self.x; height: parent.height - 2 * self.y;
+                        border-radius: parent.border-radius - parent.border-width; background: Theme.card-surface;
+                    }
+                    VerticalLayout { padding: Theme.unit-1; spacing: 0;
+                        field-cpu := Field { label: "CPU"; value: root.current.cpu; }
+                        field-memory := Field { label: @tr("UI" => "Memory"); value: root.current.memory; }
+                        if VmActions.supports-disks: Field { label: @tr("UI" => "Data disk"); value: root.current.storage.display; }
+                        if VmActions.supports-disks: Field { label: @tr("UI" => "System disk"); value: root.current.overlay.display; }
+                        Field { label: @tr("UI" => "Network access");
+                            HelpButton { x: Theme.space-12 + network-label.preferred-width + Theme.space-6; y: (parent.height - self.height)/2;
+                                enabled: root.interactive; label: @tr("UI" => "About network access"); explanation: HelpTip.network-text; }
+                            network-label := BodyText { visible: false; text: @tr("UI" => "Network access"); }
+                            net := FocusScope {
+                                x: parent.width/2 + Theme.space-12; width: parent.width - self.x;
+                                enabled: root.interactive && root.current.network-editable && root.current.network-known;
+                                accessible-role: switch; accessible-enabled: self.enabled;
+                                accessible-description: self.enabled ? "" : VmActions.disabled-reason(
+                                    !root.current.network-known ? @tr("UI" => "Refresh the list to check the network setting.") : @tr("UI" => "Stop the VM to change this setting.")); visible: VmActions.supports-network-change && !root.current.network-configured; accessible-checked: root.current.network-on;
+                                accessible-label: root.current.network-on ? @tr("UI" => "Network on") : @tr("UI" => "Network off");
+                                property <int> focus-sequence: VmActions.focus-sequence;
+                                changed focus-sequence => { if self.enabled && VmActions.focus-target == "network:" + root.vm-name { self.focus(); } }
+                                function toggle() { if self.enabled { VmActions.focus-target = "network:" + root.vm-name; VmActions.change-network(root.vm-name, !root.current.network-on); } }
+                                accessible-action-default => { self.toggle(); }
+                                key-pressed(e) => { if e.text == Key.Space { self.toggle(); return accept; } reject }
+                                network-switch := Rectangle { x: 0; y: (parent.height - self.height - Theme.unit-1)/2; width: Theme.navigation-row-height; height: Theme.space-16; border-radius: Theme.radius-8;
+                                    border-width: Theme.unit-1; border-color: net.has-focus ? Theme.focus-stroke : Theme.dim-text;
+                                    background: root.current.network-on ? Theme.accent : Theme.clear;
+                                    Rectangle { x: root.current.network-on ? parent.width - Theme.space-12 : Theme.space-4; y: Theme.space-4;
+                                        width: Theme.space-8; height: self.width; border-radius: Theme.radius-4; background: Theme.text-secondary; } }
+                                TouchArea { enabled: net.enabled; clicked => { net.toggle(); } }
+                            }
+                            network-caption := BodyText { y: (parent.height - self.height - Theme.unit-1)/2; x: net.x + (net.visible ? Theme.list-header-height : Theme.unit-0); width: min(self.preferred-width, parent.width - self.x); height: Theme.body-line; vertical-alignment: center; color: Theme.text-secondary;
+                                text: root.current.network-snapshot != "" ? @tr("UI" => "Selected destinations only") : root.current.network-configured ? @tr("UI" => "Custom network settings") : !root.current.network-known ? @tr("UI" => "Unknown") : (!VmActions.supports-network-change || root.current.network-editable || root.current.tone == StatusTone.busy) ? (root.current.network-on ? @tr("UI" => "On") : @tr("UI" => "Off"))
+                                    : (root.current.network-on ? @tr("UI" => "On (stop to edit)") : @tr("UI" => "Off (stop to edit)")); overflow: elide; }
+                        }
+                        field-usage := Field { label: @tr("UI" => "Usage"); value: root.current.running && root.current.stop ? (root.usage-text == "" ? @tr("UI" => "Loading…") : root.usage-text) : "—";
+                            accessible-role: groupbox; accessible-label: root.usage-text == "" ? @tr("UI" => "Usage") : @tr("UI" => "Usage: {0}", root.usage-text); accessible-description: root.usage-description;
+                            Tooltip { text: @markdown("\{root.usage-description}"); }
+                        }
+                        Field { label: @tr("UI" => "Image"); value: root.current.image == "" ? @tr("UI" => "Not reported") : root.current.image; mono: false; last: true;
+                            if root.current.image == "": TipSource { explanation: @tr("UI" => "The smolvm list has no image information. This is normal for VMs created from the built-in image."); }
+                        }
+                    }
+                }
+                if VmActions.supports-network-change && root.current.network-snapshot == "": VerticalLayout {
+                    spacing: Theme.space-6;
+                    BodyText { wrap: word-wrap; color: Theme.text-secondary;
+                        text: root.current.network-plain ? @tr("UI" => "Choose destinations when creating the VM.")
+                            : @tr("UI" => "VMStudio cannot change this network configuration."); }
+                    for line in root.current.network-fields: BodyText { text: line; wrap: word-wrap; color: Theme.text-secondary; }
+                }
+                if VmActions.supports-network-change && root.current.network-snapshot != "": DestinationEditor {
+                    value: root.current.destination-draft; owner: root.current.name;
+                    details: root.current.network-fields; live-edit: true;
+                    blocked: root.current.destination-editable && root.interactive ? "" :
+                        @tr("UI" => "Network settings can’t be changed in the VM’s current state.");
+                    toggle-service(id) => { VmActions.edit-destination(root.current.name, root.current.running, root.current.network-snapshot, id, false, false, true); }
+                    change(host, suffix, remove) => { VmActions.edit-destination(root.current.name, root.current.running, root.current.network-snapshot, host, suffix, remove, false); }
+                }
+                if VmActions.supports-network-change && root.current.network-snapshot != "": DeniedConnections {
+                    interactive: root.interactive;
+                }
+                footer-note := BodyText { height: self.preferred-height <= Theme.body-line + Theme.unit-1 ? Theme.body-line : self.preferred-height; text: root.current.checkpoint-block == "" ? @tr("UI" => "To delete this VM, open More actions.") : root.current.checkpoint-block;
+                    color: Theme.dim-text; wrap: word-wrap; }
+            }
+            if root.tab == DetailTab.checkpoints: VerticalLayout {
+                spacing: Theme.space-10; alignment: start;
+                checkpoint-form := HorizontalLayout {
+                    cross-axis-alignment: center; spacing: Theme.space-6;
+                    LineLabel { horizontal-stretch: 0; text: @tr("UI" => "New checkpoint"); foreground: Theme.text-secondary; }
+                    checkpoint-name := TextBox { accessible-id: "checkpoint-name"; label: @tr("UI" => "Checkpoint name"); text <=> root.draft-name; reason: root.save-block;
+                        enabled: root.interactive && root.save-block == ""; }
+                    checkpoint-save := ReferenceButton { accessible-id: "checkpoint-save"; text: @tr("UI" => "Create"); label: @tr("UI" => "Save checkpoint"); primary: true;
+                        reason: root.save-block != "" ? root.save-block : VmActions.checkpoint-name-error(root.draft-name);
+                        enabled: root.interactive && self.reason == "";
+                        clicked => { VmActions.save-checkpoint(root.vm-name, root.draft-name); } }
+                }
+                if root.current.running && VmActions.checkpoint-name-error(root.draft-name) != "": BodyText {
+                    text: VmActions.checkpoint-name-error(root.draft-name); color: Theme.destructive-text; }
+                if root.current.checkpoint-count == 0 && root.checkpoint-warning == "": BodyText {
+                    text: @tr("UI" => "No checkpoints yet."); wrap: word-wrap; }
+                CheckpointItems {
+                    rows: root.checkpoints; source: root.current.name; warning:root.checkpoint-warning; refresh => { root.refresh(); }
+                    restore(id,vm)=>{VmActions.restore-checkpoint(id,vm);} rename(id,name)=>{VmActions.rename-checkpoint(id,name);}
+                    remove(id,name)=>{VmActions.ask-delete-checkpoint(id,name);}
+                }
+            }
+        }
+    }
+}

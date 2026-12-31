@@ -1,0 +1,95 @@
+import { TipSource } from "help.slint";
+import { VmActions, HostRow, ServiceRow } from "vm-actions.slint";
+import { Theme } from "theme.slint";
+import { BodyText } from "typography.slint";
+import { TextBox, ReferenceButton, NetworkSwitch } from "feedback.slint";
+
+component ServiceItem inherits VerticalLayout {
+    in property <ServiceRow> item;
+    in property <string> blocked;
+    callback toggle();
+    private property <bool> expanded;
+    private property <string> reason: root.blocked != "" ? root.blocked : root.item.conflict
+        ? @tr("UI" => "This host already has a different matching rule. Remove it from Additional destinations first.") : "";
+    HorizontalLayout { spacing: Theme.space-6; alignment: start; cross-axis-alignment: center;
+        NetworkSwitch {
+            width: Theme.service-switch-width; text: root.item.label; checked: root.item.selected;
+            enabled: root.reason == ""; accessible-description: root.reason;
+            toggled => { root.toggle(); }
+            if root.reason != "": TipSource { explanation: root.reason; }
+        }
+        ReferenceButton {
+            text: @tr("UI" => "Destinations"); label: @tr("UI" => "Destinations for {0}", root.item.label);
+            clicked => { root.expanded = !root.expanded; }
+        }
+    }
+    if root.item.conflict && root.blocked == "": BodyText { text: root.reason; color: Theme.text-secondary; wrap: word-wrap; }
+    if root.expanded: VerticalLayout {
+        for h in root.item.hosts: BodyText { text:h.suffix ? @tr("UI" => "{0} (includes subdomains)", h.host) : @tr("UI" => "{0} (exact host)",h.host); wrap:word-wrap; }
+        BodyText {text:@tr("UI" => "Tested in VMStudio on Windows (smolvm {0})",root.item.source);wrap:word-wrap;}
+        BodyText {text:@tr("UI" => "Verified {0} · Catalog {1}",root.item.verified,root.item.revision);wrap:word-wrap;}
+    }
+}
+export component DestinationEditor inherits VerticalLayout {
+    in property <string> value;
+    in property <string> owner;
+    in property <string> blocked;
+    in property <bool> live-edit;
+    in property <bool> unrestricted;
+    in property <[string]> details;
+    callback change(string, bool, bool);
+    callback toggle-service(string);
+    private property <[ServiceRow]> agents:VmActions.service-rows(root.value,true);
+    private property <[ServiceRow]> services:VmActions.service-rows(root.value,false);
+    private property <bool> expanded;
+    changed owner => { entry.text = ""; scope.checked = false; expanded = false; }
+    private property <bool> protect-last: root.live-edit && VmActions.single-selection(root.value);
+    private property <[HostRow]> rows: VmActions.host-rows(root.value);
+    spacing: Theme.space-6; alignment: start;
+    if root.agents.length > 0 || root.services.length == 0: BodyText { text: root.agents.length + root.services.length == 0 ? @tr("UI" => "AI agents and services") : @tr("UI" => "AI agents"); }
+    pure function blocked-reason(selected: bool) -> string {
+        return root.blocked != "" ? root.blocked : root.protect-last && selected
+            ? @tr("UI" => "Keep at least one destination. Create a new VM for offline use.") : "";
+    }
+    for item in root.agents: ServiceItem {
+        item: item;
+        blocked: root.blocked-reason(item.selected);
+        toggle => { root.toggle-service(item.id); }
+    }
+    if root.agents.length + root.services.length > 0: BodyText { text: @tr("UI" => "Services"); }
+    for item in root.services: ServiceItem {
+        item: item;
+        blocked: root.blocked-reason(item.selected);
+        toggle => { root.toggle-service(item.id); }
+    }
+    if root.agents.length + root.services.length == 0: BodyText { text: @tr("UI" => "No verified items are available in this version."); color: Theme.text-secondary; wrap: word-wrap; }
+    BodyText { text: @tr("UI" => "Additional destinations"); }
+    for row[i] in root.rows: HorizontalLayout {
+        visible: root.expanded || i < 5; height: self.visible ? Theme.control-height : Theme.unit-0;
+        spacing: Theme.space-6;
+        BodyText { text: row.suffix ? @tr("UI" => "{0} (includes subdomains)", row.host) : row.host; overflow: elide; }
+        ReferenceButton {
+            text: @tr("UI" => "Remove"); label: @tr("UI" => "Remove {0}", row.host);
+            reason: root.blocked != "" ? root.blocked : root.protect-last ? @tr("UI" => "Keep at least one destination. Create a new VM for offline use.") : "";
+            enabled: self.reason == ""; clicked => { root.change(row.host, row.suffix, true); }
+        }
+    }
+    if root.rows.length > 5: ReferenceButton { text: root.expanded ? @tr("UI" => "Show less") : @tr("UI" => "Show {0} more", root.rows.length - 5); clicked => { root.expanded = !root.expanded; } }
+    entry := TextBox { label: @tr("UI" => "Host name"); placeholder-text: @tr("UI" => "Host name"); enabled: root.blocked == ""; reason: root.blocked; }
+    scope := NetworkSwitch { text: @tr("UI" => "Include subdomains"); enabled: root.blocked == ""; accessible-description: root.blocked; }
+    private property <string> issue: VmActions.host-error(root.value, entry.text, scope.checked);
+    if root.issue != "" && entry.text != "": BodyText { text: root.issue; color: Theme.destructive-text; wrap: word-wrap; }
+    HorizontalLayout { alignment: start;
+        ReferenceButton { text: @tr("UI" => "Add destination"); reason: root.blocked != "" ? root.blocked : root.issue; enabled: self.reason == ""; clicked => { root.change(entry.text, scope.checked, false); entry.text = ""; } }
+    }
+    for line in root.details: BodyText { text: line; wrap: word-wrap; color: Theme.text-secondary; }
+    if root.unrestricted: BodyText { text: root.blocked; color: Theme.text-secondary; wrap: word-wrap; }
+    if !root.unrestricted && root.value == "": BodyText {
+        text: @tr("UI" => "Without a selected destination, the VM cannot access external networks."); wrap: word-wrap; }
+    if !root.unrestricted && root.value != "": VerticalLayout {
+        spacing: Theme.space-6;
+        BodyText { text: @tr("UI" => "This VM can connect only to the agents and services you select and the hosts you add."); wrap: word-wrap; }
+        BodyText { text: @tr("UI" => "Data in this VM can be sent to any allowed host."); wrap: word-wrap; }
+    }
+    BodyText { text: @tr("UI" => "VMStudio doesn’t install agents or sign you in. Follow each agent’s official instructions inside the VM."); wrap: word-wrap; }
+}

@@ -1,0 +1,16 @@
+// Paint a horizontal band of a rounded surface. The square viewport crops only
+// the paint; it does not allocate a rounded layer for the child controls.
+export component RoundedBand inherits Rectangle {
+    in property <length> surface-top;
+    in property <length> surface-height;
+    in property <length> radius;
+    in property <color> fill;
+    clip: true;
+    Rectangle {
+        y: root.surface-top - root.absolute-position.y;
+        height: root.surface-height;
+        width: root.width;
+        border-radius: root.radius;
+        background: root.fill;
+    }
+}

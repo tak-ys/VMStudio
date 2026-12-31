@@ -1,0 +1,25 @@
+{
+  "id": "AC-01c",
+  "covers": [
+    "R-ST-3"
+  ],
+  "title": "一覧取得の異常終了は「0 台」と区別される",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": []
+  },
+  "steps": [
+    {
+      "do": "failList",
+      "kind": "nonzeroExit"
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "listStatus": "nonzeroExit"
+      }
+    }
+  ]
+}

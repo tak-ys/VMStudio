@@ -1,0 +1,56 @@
+{
+  "id": "AC-08e",
+  "covers": [
+    "R-OP-8",
+    "R-REC-2"
+  ],
+  "title": "再開の印の後・再開の前に強制終了: 自動で終了も再開もせず、ロックと Unknown を維持する",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "crashRestart",
+      "at": "afterResumeMark"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": false,
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Unknown"
+        },
+        "locked": {
+          "vmstudio-a": true
+        },
+        "offered": {
+          "vmstudio-a": []
+        },
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    }
+  ]
+}

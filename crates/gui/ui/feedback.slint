@@ -1,0 +1,318 @@
+import { TipSource } from "help.slint";
+import { BodyText } from "typography.slint";
+import { VmActions } from "vm-actions.slint";
+import { Theme } from "theme.slint";
+
+export component TextBox inherits Rectangle {
+    in property <string> reason;
+    accessible-description: root.enabled ? "" : root.reason;
+    in property <string> label;
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder-text;
+    in property <bool> enabled <=> input.enabled;
+    callback edited(string);
+    forward-focus: input;
+    accessible-role: text-input;
+    accessible-label: label;
+    accessible-enabled: enabled;
+    accessible-placeholder-text: placeholder-text;
+    accessible-value <=> text;
+    accessible-action-set-value(v) => { if root.enabled { root.text = v; root.edited(v); } }
+    accessible-action-set-selection-offsets(a,b) => { input.set-selection-offsets(a,b); }
+    height: Theme.control-height; min-width: Theme.input-min-width; horizontal-stretch: 1;
+    background: Theme.input-surface; border-radius: Theme.radius-4;
+    border-width: input.has-focus ? Theme.unit-2 : Theme.unit-1;
+    border-color: input.has-focus ? Theme.accent : Theme.input-stroke;
+    viewport := Rectangle {
+        x: Theme.space-8 + Theme.unit-1; width: parent.width - self.x * 2; height: parent.height;
+        clip: true;
+        if root.text == "" && input.preedit-text == "": BodyText {
+            width: parent.width; height: parent.height; horizontal-alignment: left;
+            text: root.placeholder-text; color: Theme.dim-text; accessible-role: none;
+        }
+        ContextMenuArea {
+            enabled: root.enabled;
+            Menu {
+                MenuItem { title: @tr("UI" => "Undo"); activated => { input.undo(); } }
+                MenuItem { title: @tr("UI" => "Redo"); activated => { input.redo(); } }
+                MenuSeparator {}
+                MenuItem { title: @tr("UI" => "Cut"); enabled: input.has-selection; activated => { input.cut(); } }
+                MenuItem { title: @tr("UI" => "Copy"); enabled: input.has-selection; activated => { input.copy(); } }
+                MenuItem { title: @tr("UI" => "Paste"); activated => { input.paste(); } }
+                MenuItem { title: @tr("UI" => "Select all"); enabled: root.text != ""; activated => { input.select-all(); } }
+            }
+            input := TextInput {
+                private property <length> scroll-offset;
+                width: max(parent.width, self.preferred-width + self.text-cursor-width);
+                x: clamp(-self.scroll-offset, parent.width - self.width, Theme.unit-0);
+                height: parent.height; vertical-alignment: center; single-line: true;
+                font-family: Theme.text-family; font-size: Theme.body-size; font-weight: Theme.body-weight;
+                color: Theme.text-primary; selection-background-color: Theme.accent; selection-foreground-color: Theme.text-on-color;
+                accessible-role: none;
+                cursor-position-changed(pos) => {
+                    if pos.x < self.scroll-offset { self.scroll-offset = pos.x; }
+                    else if pos.x + self.text-cursor-width > self.scroll-offset + parent.width {
+                        self.scroll-offset = pos.x + self.text-cursor-width - parent.width;
+                    }
+                }
+                edited => { root.edited(self.text); }
+            }
+        }
+    }
+    if !root.enabled && root.reason != "": TipSource { explanation: root.reason; }
+}
+
+export component NetworkSwitch inherits FocusScope {
+    in-out property <bool> checked;
+    in property <string> text;
+    callback toggled();
+    in property <length> field-width;
+    private property <bool> wrap-label: field-width > 0 && text != "";
+    height: wrap-label ? max(Theme.switch-height, caption.preferred-height) : Theme.switch-height;
+    width: wrap-label ? field-width : Theme.switch-width + (text == "" ? 0 : Theme.space-12 + caption.preferred-width);
+    accessible-role: switch; accessible-label: text; accessible-checkable: true;
+    accessible-checked <=> checked; accessible-enabled: self.enabled;
+    function toggle() {
+        if root.enabled { VmActions.user-action(); root.checked = !root.checked; root.toggled(); }
+    }
+    accessible-action-default => { root.toggle(); }
+    key-pressed(e) => { if e.text == Key.Space || e.text == Key.Return { root.toggle(); return accept; } reject }
+    Rectangle {
+        x: 0; y: (root.height - self.height) / 2; width: Theme.switch-width; height: Theme.switch-height; border-radius: self.height / 2;
+        background: root.checked ? (root.enabled ? Theme.accent : Theme.grid-line) : Theme.switch-off;
+        border-color: root.has-focus ? Theme.focus-stroke : root.enabled ? Theme.switch-stroke : Theme.input-stroke;
+        border-width: root.checked && root.enabled && !root.has-focus ? 0 : Theme.unit-1;
+        Rectangle { x: root.checked ? parent.width - self.width - Theme.space-4 : Theme.space-4;
+            y: (parent.height - self.height) / 2; width: Theme.space-12; height: self.width; border-radius: self.width / 2;
+            background: !root.enabled ? Theme.dim-text : root.checked ? Theme.text-on-color : Theme.switch-thumb; }
+    }
+    caption := BodyText { visible: root.text != ""; x: Theme.switch-width + Theme.space-12;
+        width: root.wrap-label ? root.field-width - self.x : self.preferred-width;
+        wrap: root.wrap-label ? TextWrap.word-wrap : TextWrap.no-wrap;
+        height: root.height; text: root.text; }
+    TouchArea { enabled: root.enabled; clicked => { root.focus(); root.toggle(); } }
+}
+
+export component ReferenceButton inherits FocusScope {
+    out property <bool> hovered: touch.has-hover;
+    in property <string> return-focus;
+    property <int> focus-sequence: VmActions.focus-sequence;
+    changed focus-sequence => { if return-focus != "" && VmActions.focus-target == return-focus && root.enabled { root.focus(); } }
+    in property <string> reason;
+    accessible-description: root.enabled ? "" : VmActions.disabled-reason(reason);
+    in property <string> text;
+    in property <bool> paint-enabled: root.enabled;
+    in property <string> label: text;
+    in property <bool> primary;
+    in property <bool> destructive;
+    in property <bool> ghost;
+    in property <bool> outside-focus-ring;
+    function activate-control() { VmActions.user-action(); root.clicked(); }
+    callback clicked();
+    accessible-role: button; accessible-label: label; accessible-enabled: self.enabled;
+    accessible-action-default => { if root.enabled { root.activate-control(); } }
+    key-pressed(e) => {
+        if self.enabled && (e.text == Key.Return || e.text == Key.Space) { root.activate-control(); return accept; }
+        reject
+    }
+    height: Theme.control-height;
+    out property <length> content-width: caption.preferred-width + 2 * (Theme.space-10 + Theme.unit-1);
+    width: content-width;
+    if root.has-focus && root.outside-focus-ring: Rectangle {
+        x: -(Theme.unit-1 + Theme.unit-2); y: self.x;
+        width: root.width - 2 * self.x; height: root.height - 2 * self.y;
+        border-width: Theme.unit-2; border-radius: Theme.radius-7; border-color: Theme.accent;
+    }
+    Rectangle {
+        border-radius: Theme.radius-4; border-width: Theme.unit-1;
+        background: root.ghost ? Theme.clear : !root.paint-enabled && root.primary ? Theme.grid-line : root.destructive ? Theme.danger-fill
+            : root.primary ? Theme.accent : touch.pressed ? Theme.control-pressed : Theme.control-surface;
+        border-color: root.has-focus && !root.outside-focus-ring ? Theme.focus-stroke : root.ghost ? Theme.clear : (root.primary || root.destructive) && root.paint-enabled ? self.background : Theme.card-border;
+        caption := BodyText {
+            x: Theme.space-10 + Theme.unit-1 + max(Theme.unit-0, (root.width - root.content-width) / 2);
+            width: parent.width - self.x;
+            height: Theme.body-line; y: (parent.height - self.height)/2 + Theme.unit-1;
+            text: root.text; font-size: Theme.body-size; font-weight: Theme.button-weight; vertical-alignment: center;
+            color: !root.paint-enabled ? Theme.dim-text : root.primary || root.destructive ? Theme.text-on-color : root.ghost ? Theme.ghost-icon : Theme.text-primary; }
+        touch := TouchArea { enabled: root.enabled; clicked => { root.focus(); root.activate-control(); } }
+    }
+    if !root.enabled && root.accessible-description != "": TipSource { explanation: root.accessible-description; }
+}
+
+export component FlatButton inherits FocusScope {
+    in property <string> text;
+    in property <bool> paint-enabled: root.enabled;
+    in property <string> label: text;
+    in property <string> reason;
+    in property <bool> destructive;
+    in property <bool> tab;
+    in property <bool> selected;
+    function activate-control() { VmActions.user-action(); root.clicked(); }
+    callback clicked();
+    accessible-role: button; accessible-label: label; accessible-enabled: self.enabled;
+    accessible-description: self.enabled ? "" : VmActions.disabled-reason(reason);
+    accessible-action-default => { if self.enabled { root.activate-control(); } }
+    height: Theme.control-height; min-width: caption.preferred-width + 2 * (root.tab ? Theme.space-4 : Theme.space-12);
+    Tooltip { text: @markdown("\{root.enabled ? root.label : ""}"); }
+    key-pressed(e) => {
+        if root.enabled && (e.text == Key.Return || e.text == Key.Space) { root.activate-control(); return accept; }
+        reject
+    }
+    Rectangle {
+        background: root.enabled && touch.has-hover ? Theme.nav-hover : Theme.clear;
+        border-color: Theme.focus-stroke; border-width: root.has-focus ? Theme.unit-1 : Theme.unit-0; border-radius: root.tab ? Theme.unit-0 : Theme.radius-4;
+        caption := BodyText { x: root.tab ? Theme.space-4 : Theme.space-12; width: parent.width - 2 * self.x; text: root.text; vertical-alignment: center;
+            horizontal-alignment: left;
+            color: !root.paint-enabled ? Theme.menu-disabled : root.destructive ? Theme.destructive-text : root.tab && !root.selected ? Theme.text-secondary : Theme.text-primary;
+        }
+        if root.tab && root.selected: Rectangle {
+            width: parent.width; y: parent.height - self.height; height: Theme.unit-2;
+            background: Theme.accent;
+        }
+        touch := TouchArea { enabled: root.enabled; clicked => { root.focus(); root.activate-control(); } }
+    }
+    if !root.enabled && root.accessible-description != "": TipSource { explanation: root.accessible-description; }
+}
+
+export component DetailPane inherits Rectangle {
+    background: Theme.pane-surface;
+    @children
+}
+
+
+component Symbol inherits Image {
+    in property <string> glyph;
+    out property <string> asset-key: glyph == Theme.icon-machines ? "machines"
+        : glyph == Theme.icon-settings ? "settings" : glyph == Theme.icon-history ? "history"
+        : glyph == Theme.icon-add ? "add" : glyph == Theme.icon-refresh ? "refresh"
+        : glyph == Theme.icon-more ? "more" : "dismiss";
+    source: asset-key == "machines" ? @image-url("icons/machines.svg")
+        : asset-key == "settings" ? @image-url("icons/settings.svg")
+        : asset-key == "history" ? @image-url("icons/history.svg")
+        : asset-key == "add" ? @image-url("icons/add.svg")
+        : asset-key == "refresh" ? @image-url("icons/refresh.svg")
+        : asset-key == "more" ? @image-url("icons/more.svg") : @image-url("icons/dismiss.svg");
+    accessible-role: none;
+}
+
+export component IconButton inherits FocusScope {
+    out property <bool> hovered: touch.has-hover;
+    in property <string> return-focus;
+    property <int> focus-sequence: VmActions.focus-sequence;
+    changed focus-sequence => { if return-focus != "" && VmActions.focus-target == return-focus && root.enabled { root.focus(); } }
+    in property <string> label;
+    in property <string> reason;
+    in property <string> glyph;
+    in property <string> caption;
+    in property <bool> selected;
+    in property <bool> muted;
+    in property <bool> rail;
+    function activate-control() { VmActions.user-action(); root.clicked(); }
+    callback clicked();
+    accessible-role: button; accessible-label: label; accessible-enabled: self.enabled;
+    accessible-description: self.enabled ? "" : VmActions.disabled-reason(reason);
+    accessible-action-default => { if root.enabled { root.activate-control(); } }
+    key-pressed(e) => {
+        if root.enabled && (e.text == Key.Return || e.text == Key.Space) { root.activate-control(); return accept; }
+        reject
+    }
+    Tooltip { text: @markdown("\{root.enabled ? root.label : ""}"); }
+    width: rail ? Theme.navigation-row-height : caption == "" ? Theme.icon-button-width : Theme.caption-button-width;
+    height: rail ? Theme.navigation-row-height : Theme.control-height;
+    Rectangle {
+        border-radius: root.rail ? Theme.radius-6 : Theme.radius-4;
+        border-width: root.has-focus || !root.rail ? Theme.unit-1 : Theme.unit-0; border-color: root.has-focus ? Theme.focus-stroke : Theme.clear;
+        background: touch.pressed ? Theme.nav-pressed : root.selected ? Theme.row-selected : touch.has-hover ? Theme.nav-hover : Theme.clear;
+        HorizontalLayout {
+            alignment: center; cross-axis-alignment: center; spacing: Theme.space-4;
+            icon := Symbol {
+                glyph: root.glyph;
+                width: root.rail ? Theme.info-icon-size : Theme.icon-size; height: self.width;
+                colorize: root.rail ? (root.selected ? Theme.text-primary : Theme.rail-icon) : root.muted ? Theme.dim-text : Theme.ghost-icon;
+            }
+            if root.caption != "": BodyText { text: root.caption; vertical-alignment: center; }
+        }
+        touch := TouchArea { enabled: root.enabled; clicked => { root.focus(); root.activate-control(); } }
+    }
+    if !root.enabled && root.accessible-description != "": TipSource { explanation: root.accessible-description; }
+}
+
+export component NavigationItem inherits IconButton {
+    rail: true;
+    callback activate();
+    clicked => { root.activate(); }
+}
+
+export enum BannerAction { refresh, settings, reset, dismiss }
+component BarMessage inherits HorizontalLayout {
+    in property <string> heading;
+    in property <string> description;
+    in property <bool> warning;
+    in property <bool> multiline;
+    spacing: Theme.space-10; cross-axis-alignment: center;
+    error-icon := Image { source: @image-url("icons/error.svg"); width: Theme.icon-size; height: self.width;
+        colorize: root.warning ? Theme.warning-icon : Theme.error-icon; }
+    message := VerticalLayout { alignment: center; spacing: Theme.unit-2; horizontal-stretch: 1;
+        BodyText { text: root.heading; height: root.multiline ? self.preferred-height : Theme.body-line; font-weight: 600; overflow: elide; wrap: root.multiline ? TextWrap.word-wrap : TextWrap.no-wrap; }
+        if root.description != "": BodyText { text: root.description; height: max(Theme.body-line, self.preferred-height - Theme.unit-1);
+            color: root.warning ? Theme.text-secondary : Theme.error-description; wrap: word-wrap; }
+    }
+}
+
+export component InfoBar inherits Rectangle {
+    in property <bool> closeable: true;
+    in property <bool> stacked;
+    in property <BannerAction> action;
+    in property <string> heading;
+    in property <string> description;
+    in property <bool> warning;
+    in property <bool> interactive;
+    in property <string> detail-text;
+    private property <bool> expanded;
+    changed detail-text => { expanded = false; }
+    callback retry(); callback dismiss();
+    min-height: bar.preferred-height; vertical-stretch: 0; border-radius: Theme.radius-6; border-width: Theme.unit-1;
+    background: warning ? Theme.warning-surface : Theme.error-surface; border-color: warning ? Theme.warning-border : Theme.error-border;
+    bar := VerticalLayout {
+        padding-left: Theme.space-12 + Theme.unit-1; padding-right: Theme.space-12 + Theme.unit-1;
+        padding-top: Theme.space-10 + Theme.unit-1; padding-bottom: Theme.space-10 + Theme.unit-1; spacing: Theme.space-4;
+        if root.stacked: BarMessage { heading: root.heading; description: root.description; warning: root.warning; multiline: true; }
+        HorizontalLayout { spacing: Theme.space-10; alignment: root.stacked ? LayoutAlignment.start : LayoutAlignment.stretch; cross-axis-alignment: center;
+            if !root.stacked: BarMessage { heading: root.heading; description: root.description; warning: root.warning; horizontal-stretch: 1; }
+            if !root.warning && root.action != BannerAction.dismiss: banner-action := ReferenceButton { accessible-id: "banner-action"; return-focus: root.action == BannerAction.reset ? "reset" : ""; text: root.action == BannerAction.settings ? @tr("UI" => "Open settings") : root.action == BannerAction.reset ? @tr("UI" => "Back up and reset…") : @tr("UI" => "Retry"); enabled: root.interactive; clicked => { root.retry(); } }
+            if root.detail-text != "": banner-details := ReferenceButton { accessible-id: "banner-details"; ghost: true; text: root.expanded ? @tr("UI" => "Hide details") : @tr("UI" => "Details"); enabled: root.interactive; clicked => { root.expanded = !root.expanded; } }
+            @children
+            if root.closeable && (root.warning || root.expanded || root.action == BannerAction.dismiss || (root.detail-text == "" && root.action != BannerAction.reset)): notice-dismiss := IconButton { accessible-id: "notice-dismiss"; glyph: Theme.icon-dismiss; label: @tr("UI" => "Dismiss notification"); enabled: root.interactive; clicked => { root.dismiss(); } }
+        }
+        if root.expanded && root.detail-text != "": BodyText {
+            text: root.detail-text; wrap: word-wrap; font-size: Theme.caption-size;
+        }
+    }
+}
+
+
+export component SuccessBar inherits Rectangle {
+    in property <bool> save-offered;
+    callback save();
+    in property <string> message;
+    callback dismiss();
+    in property <bool> expired;
+    changed expired => { if expired && !protected { root.dismiss(); } }
+    private property <bool> save-held;
+    private property <bool> protected: surface.has-hover || close.hovered || close.has-focus || save-held;
+    changed protected => { if !protected && expired { root.dismiss(); } }
+    height: row.preferred-height;
+    surface := TouchArea {}
+    row := HorizontalLayout {
+        padding: Theme.space-8; spacing: Theme.space-8;
+        BodyText {
+            text: root.message; wrap: word-wrap; horizontal-stretch: 1;
+            accessible-role: text; accessible-label: root.message; accessible-live-region: polite;
+        }
+        if root.save-offered: ReferenceButton {
+            property <bool> held: self.hovered || self.has-focus;
+            changed held => { root.save-held = self.held; }
+            text: @tr("UI" => "Save these settings as a template"); clicked => { root.save(); } }
+        close := IconButton { accessible-id: "notice-dismiss"; glyph: Theme.icon-dismiss; label: @tr("UI" => "Dismiss notification"); clicked => { root.dismiss(); } }
+    }
+}

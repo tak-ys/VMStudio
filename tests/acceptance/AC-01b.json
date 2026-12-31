@@ -1,0 +1,46 @@
+{
+  "id": "AC-01b",
+  "covers": [
+    "R-ST-3",
+    "R-ST-2"
+  ],
+  "title": "解析できない出力は「0 台」と区別され、既存の表示は Unknown になる",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh",
+      "expect": {
+        "listStatus": "ok",
+        "display": {
+          "vmstudio-a": "Stopped"
+        }
+      }
+    },
+    {
+      "do": "failList",
+      "kind": "badJson"
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "listStatus": "badJson",
+        "display": {
+          "vmstudio-a": "Unknown"
+        },
+        "offered": {
+          "vmstudio-a": []
+        }
+      }
+    }
+  ]
+}

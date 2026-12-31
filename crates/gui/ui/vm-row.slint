@@ -1,0 +1,25 @@
+import { BodyText, LineLabel } from "typography.slint";
+import { Theme } from "theme.slint";
+import { StatusDot } from "status-dot.slint";
+import { RowInfo } from "models.slint";
+
+export component VmRow inherits Rectangle {
+    in property <RowInfo> vm;
+    in property <int> index;
+    in property <bool> chosen;
+    in property <bool> interactive;
+    callback select-row();
+    height: Theme.vm-row-height; border-radius: Theme.radius-4;
+    background: chosen ? Theme.row-selected : touch.has-hover ? Theme.row-hover : Theme.clear;
+    accessible-role: list-item; accessible-id: "vm-row:" + vm.name; accessible-item-index: root.index; accessible-item-selectable: root.interactive; accessible-enabled: root.interactive;
+    accessible-item-selected: chosen;
+    accessible-label: @tr("UI" => "{0}, {1}, {2} / {3}", vm.name, vm.status, vm.cpu, vm.memory);
+    accessible-action-default => { if root.interactive { root.select-row(); } }
+    touch := TouchArea { enabled: root.interactive; clicked => { root.select-row(); } }
+    HorizontalLayout {
+        cross-axis-alignment: center; padding-left: Theme.space-12; padding-right: Theme.space-8; spacing: Theme.space-8;
+        StatusDot { tone: vm.tone; }
+        LineLabel { text: vm.name; horizontal-stretch: 1; }
+        BodyText { height: Theme.caption-line; text: vm.status; font-size: Theme.caption-size; color: Theme.text-secondary; overflow: elide; }
+    }
+}

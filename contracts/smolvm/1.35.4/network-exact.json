@@ -1,0 +1,8 @@
+{
+  "state": "created",
+  "network": true,
+  "allowed_hosts": [
+    "=python.org"
+  ],
+  "block_private": []
+}

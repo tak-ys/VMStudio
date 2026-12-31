@@ -1,0 +1,36 @@
+// Shared by the row, the details pane, and the shell keyboard shortcuts.
+export struct HostRow { host: string, suffix: bool }
+export struct ServiceRow { id:string, label:string, selected:bool, conflict:bool, hosts:[HostRow], source:string, verified:string, revision:string }
+export global VmActions {
+    pure callback service-rows(string, bool) -> [ServiceRow];
+    pure callback toggle-service(string, string) -> string;
+    pure callback single-selection(string) -> bool;
+    pure callback host-rows(string) -> [HostRow];
+    pure callback host-error(string, string, bool) -> string;
+    pure callback draft-change(string, string, bool, bool) -> string;
+    callback edit-destination(string, bool, string, string, bool, bool, bool);
+    in property <bool> supports-disks;
+    in property <bool> supports-branch;
+    in property <bool> supports-checkpoints;
+    in property <bool> supports-network-change;
+    in-out property <string> success-message;
+    public function user-action() { success-message = ""; }
+    in-out property <string> interaction-reason;
+    public pure function disabled-reason(local: string) -> string {
+        return local != "" ? local : interaction-reason;
+    }
+    in-out property <string> focus-target;
+    in-out property <int> focus-sequence;
+    public function restore-focus() { focus-sequence += 1; }
+    callback start-vm(string);
+    callback stop-vm(string);
+    callback open-terminal(string);
+    callback suggest-checkpoint-name() -> string;
+    pure callback checkpoint-name-error(string) -> string;
+    callback save-checkpoint(string, string);
+    callback change-network(string, bool);
+    callback ask-release();
+    callback restore-checkpoint(string, string);
+    callback rename-checkpoint(string, string);
+    callback ask-delete-checkpoint(string, string);
+}

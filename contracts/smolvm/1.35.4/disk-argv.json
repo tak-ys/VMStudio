@@ -1,0 +1,6 @@
+{
+  "create_storage": ["machine", "create", "--name", "vmstudio-a", "--cpus", "1", "--mem", "512", "--storage", "2"],
+  "create_overlay": ["machine", "create", "--name", "vmstudio-a", "--cpus", "1", "--mem", "512", "--overlay", "1"],
+  "grow_overlay": ["machine", "update", "--name", "vmstudio-a", "--overlay", "12"],
+  "grow_both": ["machine", "update", "--name", "vmstudio-a", "--storage", "5", "--overlay", "3"]
+}

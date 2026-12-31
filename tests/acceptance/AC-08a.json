@@ -1,0 +1,59 @@
+{
+  "id": "AC-08a",
+  "covers": [
+    "R-OP-8",
+    "R-REC-2"
+  ],
+  "title": "意図の記録の直後に強制終了: 子プロセスはなく、記録を消して通常に戻る",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "crashRestart",
+      "at": "afterIntent"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": false,
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    }
+  ]
+}

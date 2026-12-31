@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2026-12-30T13:04:50Z",
+    "operation": "resolve",
+    "dest": "pypi.org"
+  },
+  {
+    "timestamp": "2026-12-30T13:04:50Z",
+    "operation": "resolve",
+    "dest": "pypi.org"
+  },
+  {
+    "timestamp": "2026-12-30T13:04:51Z",
+    "operation": "resolve",
+    "dest": "files.pythonhosted.org"
+  },
+  {
+    "timestamp": "2026-12-30T13:04:51Z",
+    "operation": "resolve",
+    "dest": "files.pythonhosted.org"
+  }
+]

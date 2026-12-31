@@ -1,0 +1,1854 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "UI"
+msgid " also creates a VM"
+msgstr " でも作成できます"
+
+msgctxt "UI"
+msgid "About VMStudio"
+msgstr "VMStudio について"
+
+msgctxt "UI"
+msgid "About branching"
+msgstr "分岐とは"
+
+msgctxt "UI"
+msgid "About checkpoints"
+msgstr "チェックポイントとは"
+
+msgctxt "UI"
+msgid "About network access"
+msgstr "外部通信とは"
+
+msgctxt "UI"
+msgid "About operation locks"
+msgstr "操作のロックとは"
+
+msgctxt "UI"
+msgid "About the executable and VM storage"
+msgstr "実行ファイルと VM の保存先について"
+
+msgctxt "UI"
+msgid "About the operation journal"
+msgstr "操作記録とは"
+
+msgctxt "UI"
+msgid "About {0}"
+msgstr "{0}とは"
+
+msgctxt "UI"
+msgid "Absolute path to smolvm.exe"
+msgstr "smolvm.exe の絶対パス"
+
+msgctxt "UI"
+msgid "Allow network access"
+msgstr "外部通信を許可"
+
+msgctxt "UI"
+msgid "Allow this VM to access external networks, including the internet. You can change this setting while the VM is stopped."
+msgstr "VM からインターネットなど外部への通信を許可します。停止中の VM だけで変更できます。"
+
+msgctxt "UI"
+msgid "Apply settings"
+msgstr "設定を適用"
+
+msgctxt "UI"
+msgid "Available for a running VM"
+msgstr "実行中の VM で利用できます"
+
+msgctxt "UI"
+msgid "Available for a running VM."
+msgstr "実行中の VM で利用できます。"
+
+msgctxt "UI"
+msgid "Available for stopped VMs and VMs that haven't started yet"
+msgstr "停止中・未起動の VM で利用できます"
+
+msgctxt "UI"
+msgid "Back up and reset…"
+msgstr "記録をバックアップして初期化…"
+
+msgctxt "UI"
+msgid "Branched from: {0}"
+msgstr "分岐元: {0}"
+
+msgctxt "UI"
+msgid "Branches"
+msgstr "分岐した VM"
+
+msgctxt "UI"
+msgid "Branch…"
+msgstr "分岐…"
+
+msgctxt "UI"
+msgid "Browse for smolvm.exe or enter its absolute path."
+msgstr "「参照…」で smolvm.exe を選ぶか、絶対パスを入力してください。"
+
+msgctxt "UI"
+msgid "Browse…"
+msgstr "参照…"
+
+msgctxt "UI"
+msgid "Built-in image"
+msgstr "内蔵のイメージ"
+
+msgctxt "UI"
+msgid "CPU, memory, and network settings are unavailable."
+msgstr "CPU・メモリ・外部通信の設定を取得できません。"
+
+msgctxt "UI"
+msgid "CPU: {0}"
+msgstr "CPU: {0}"
+
+msgctxt "UI"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "UI"
+msgid "Cancel saving the template"
+msgstr "テンプレートの保存をキャンセル"
+
+msgctxt "UI"
+msgid "Check the file contents and read permissions, then reopen VMStudio."
+msgstr "ファイルの内容と読み取り権限を確認してから、VMStudio を開き直してください。"
+
+msgctxt "UI"
+msgid "Check the operation journal warning."
+msgstr "操作記録の警告を確認してください。"
+
+msgctxt "UI"
+msgid "Checkpoint name"
+msgstr "チェックポイント名"
+
+msgctxt "UI"
+msgid "Checkpoints"
+msgstr "チェックポイント"
+
+msgctxt "UI"
+msgid "Checkpoints ({0})"
+msgstr "チェックポイント ({0})"
+
+msgctxt "UI"
+msgid "Choose a name, CPU count, and memory size to get started."
+msgstr "名前、CPU、メモリを指定するだけで作成できます。"
+
+msgctxt "UI"
+msgid "Choose a template"
+msgstr "テンプレートを選ぶ"
+
+msgctxt "UI"
+msgid "Choose the operating system image for this VM. Leave the field empty to use the built-in image."
+msgstr "VM の元になる OS のイメージです。空欄なら内蔵のイメージを使います。"
+
+msgctxt "UI"
+msgid "Close the confirmation first."
+msgstr "確認を閉じてください。"
+
+msgctxt "UI"
+msgid "Close the menu first."
+msgstr "メニューを閉じてください。"
+
+msgctxt "UI"
+msgid "Copy"
+msgstr "コピー"
+
+msgctxt "UI"
+msgid "Couldn't create the VM"
+msgstr "VM を作成できませんでした"
+
+msgctxt "UI"
+msgid "Couldn't open the browser."
+msgstr "ブラウザーを開けませんでした。"
+
+msgctxt "UI"
+msgid "Couldn't read templates"
+msgstr "テンプレートを読み込めません"
+
+msgctxt "UI"
+msgid "Couldn't read the operation journal"
+msgstr "操作記録を読み込めません"
+
+msgctxt "UI"
+msgid "Create"
+msgstr "作成"
+
+msgctxt "UI"
+msgid "Create VM with these settings"
+msgstr "入力した VM を作成"
+
+msgctxt "UI"
+msgid "Create a VM from a checkpoint"
+msgstr "チェックポイントから新しい VM を作成"
+
+msgctxt "UI"
+msgid "Create a VM from this checkpoint"
+msgstr "この時点から新しい VM を作成"
+
+msgctxt "UI"
+msgid "Create checkpoint"
+msgstr "チェックポイントを作成"
+
+msgctxt "UI"
+msgid "Create new VM"
+msgstr "新しい VM を作成"
+
+msgctxt "UI"
+msgid "Create your first VM"
+msgstr "最初の VM を作成"
+
+msgctxt "UI"
+msgid "Creating…"
+msgstr "作成しています…"
+
+msgctxt "UI"
+msgid "Cut"
+msgstr "切り取り"
+
+msgctxt "UI"
+msgid "Delete checkpoint…"
+msgstr "チェックポイントを削除…"
+
+msgctxt "UI"
+msgid "Delete template…"
+msgstr "テンプレートを削除…"
+
+msgctxt "UI"
+msgid "Delete…"
+msgstr "削除…"
+
+msgctxt "UI"
+msgid "Details"
+msgstr "詳細"
+
+msgctxt "UI"
+msgid "Discard"
+msgstr "破棄する"
+
+msgctxt "UI"
+msgid "Discard your changes?"
+msgstr "入力内容を破棄しますか？"
+
+msgctxt "UI"
+msgid "Data disk"
+msgstr "ディスク"
+
+msgctxt "UI"
+msgid "Data disk (GiB)"
+msgstr "ディスク (GiB)"
+
+msgctxt "UI"
+msgid "Dismiss notification"
+msgstr "通知を閉じる"
+
+msgctxt "UI"
+msgid "Enter an image name."
+msgstr "イメージ名を入力してください。"
+
+msgctxt "UI"
+msgid "Example: alpine:3.20"
+msgstr "例: alpine:3.20"
+
+msgctxt "UI"
+msgid "Executable"
+msgstr "実行ファイル"
+
+msgctxt "UI"
+msgid "Network access"
+msgstr "外部通信"
+
+msgctxt "UI"
+msgid "Freeze the source VM and create another VM with the same contents. You can start or delete the source after you remove its branches."
+msgstr "元の VM を凍結し、同じ内容の VM を作成します。分岐した VM がある間、元の VM は起動・削除できません。"
+
+msgctxt "UI"
+msgid "Hide details"
+msgstr "詳細を閉じる"
+
+msgctxt "UI"
+msgid "Image"
+msgstr "イメージ"
+
+msgctxt "UI"
+msgid "Increase disk size…"
+msgstr "容量を増やす…"
+
+msgctxt "UI"
+msgid "Keep current values"
+msgstr "入力を残す"
+
+msgctxt "UI"
+msgid "Keep editing"
+msgstr "破棄しない"
+
+msgctxt "UI"
+msgid "Loading VMs…"
+msgstr "一覧を取得しています…"
+
+msgctxt "UI"
+msgid "Loading…"
+msgstr "取得しています…"
+
+msgctxt "UI"
+msgid "Memory"
+msgstr "メモリ"
+
+msgctxt "UI"
+msgid "Memory: {0}"
+msgstr "メモリ: {0}"
+
+msgctxt "UI"
+msgid "More actions for this VM"
+msgstr "この VM のその他の操作"
+
+msgctxt "UI"
+msgid "More actions for {0}"
+msgstr "{0} のその他の操作"
+
+msgctxt "UI"
+msgid "More creation options"
+msgstr "作成のその他の操作"
+
+msgctxt "UI"
+msgid "Name"
+msgstr "名前"
+
+msgctxt "UI"
+msgid "Name for the new VM"
+msgstr "新しい VM の名前"
+
+msgctxt "UI"
+msgid "Network off"
+msgstr "ネットワーク オフ"
+
+msgctxt "UI"
+msgid "Network on"
+msgstr "ネットワーク オン"
+
+msgctxt "UI"
+msgid "New VM"
+msgstr "新しい VM"
+
+msgctxt "UI"
+msgid "New VM…"
+msgstr "VM を作成…"
+
+msgctxt "UI"
+msgid "New VM name"
+msgstr "新しい VM 名"
+
+msgctxt "UI"
+msgid "New checkpoint"
+msgstr "新しいチェックポイント"
+
+msgctxt "UI"
+msgid "New checkpoint name"
+msgstr "チェックポイントの新しい名前"
+
+msgctxt "UI"
+msgid "New name"
+msgstr "変更後の名前"
+
+msgctxt "UI"
+msgid "New template name"
+msgstr "変更後のテンプレート名"
+
+msgctxt "UI"
+msgid "No VMs yet."
+msgstr "VM はまだありません。"
+
+msgctxt "UI"
+msgid "No checkpoints yet."
+msgstr "チェックポイントはまだありません。"
+
+msgctxt "UI"
+msgid "No templates yet."
+msgstr "テンプレートはまだありません。"
+
+msgctxt "UI"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "UI"
+msgid "Off (stop to edit)"
+msgstr "オフ(停止中だけ変更できます)"
+
+msgctxt "UI"
+msgid "On"
+msgstr "オン"
+
+msgctxt "UI"
+msgid "On (stop to edit)"
+msgstr "オン(停止中だけ変更できます)"
+
+msgctxt "UI"
+msgid "Open folder"
+msgstr "フォルダーを開く"
+
+msgctxt "UI"
+msgid "Open settings"
+msgstr "設定を開く"
+
+msgctxt "UI"
+msgid "Open terminal"
+msgstr "ターミナルで開く"
+
+msgctxt "UI"
+msgid "Open terminal in menu"
+msgstr "メニュー ターミナルで開く"
+
+msgctxt "UI"
+msgid "Activity log"
+msgstr "操作ログ"
+
+msgctxt "UI"
+msgid "Activity log warning"
+msgstr "操作ログの警告"
+
+msgctxt "UI"
+msgid "Operation notice"
+msgstr "操作のお知らせ"
+
+msgctxt "UI"
+msgid "Overview"
+msgstr "概要"
+
+msgctxt "UI"
+msgid "Paste"
+msgstr "貼り付け"
+
+msgctxt "UI"
+msgid "Redo"
+msgstr "やり直す"
+
+msgctxt "UI"
+msgid "Refresh"
+msgstr "更新"
+
+msgctxt "UI"
+msgid "Refresh checkpoints"
+msgstr "チェックポイント一覧を更新"
+
+msgctxt "UI"
+msgid "Refresh the list to check the network setting."
+msgstr "一覧を更新して外部通信の設定を確認してください。"
+
+msgctxt "UI"
+msgid "Registry image"
+msgstr "レジストリイメージ"
+
+msgctxt "UI"
+msgid "Unlock…"
+msgstr "ロックを解除…"
+
+msgctxt "UI"
+msgid "Rename"
+msgstr "名前を変更"
+
+msgctxt "UI"
+msgid "Replace"
+msgstr "置き換える"
+
+msgctxt "UI"
+msgid "Replace your changes with the defaults?"
+msgstr "入力中の値を置き換えますか(既定値に戻す)"
+
+msgctxt "UI"
+msgid "Replace your changes with {0}?"
+msgstr "入力中の値を置き換えますか(「{0}」を適用)"
+
+msgctxt "UI"
+msgid "Retry"
+msgstr "再試行"
+
+msgctxt "UI"
+msgid "Save"
+msgstr "保存"
+
+msgctxt "UI"
+msgid "Save as template…"
+msgstr "テンプレートとして保存…"
+
+msgctxt "UI"
+msgid "Save checkpoint"
+msgstr "チェックポイントを保存"
+
+msgctxt "UI"
+msgid "Save template"
+msgstr "テンプレートを保存"
+
+msgctxt "UI"
+msgid "Save the current state of a VM. You can create another VM from that checkpoint. The original VM is preserved."
+msgstr "VM の現在の状態を保存します。元の VM を残したまま、このチェックポイントから新しい VM を作成できます。"
+
+msgctxt "UI"
+msgid "Save these settings as a template"
+msgstr "この設定をテンプレートとして保存"
+
+msgctxt "UI"
+msgid "Docker Hub"
+msgstr "Docker Hub で探す"
+
+msgctxt "UI"
+msgid "Search Docker Hub"
+msgstr "Docker Hub で探す"
+
+msgctxt "UI"
+msgid "Select a completed checkpoint verified for the supported version."
+msgstr "保存が完了し、対応バージョンで確認できるチェックポイントを選んでください。"
+
+msgctxt "UI"
+msgid "Select a supported smolvm.exe in Settings."
+msgstr "設定で対応する smolvm.exe を指定してください。"
+
+msgctxt "UI"
+msgid "Select all"
+msgstr "すべて選択"
+
+msgctxt "UI"
+msgid "Settings"
+msgstr "設定"
+
+msgctxt "UI"
+msgid "Simulation"
+msgstr "シミュレーション"
+
+msgctxt "UI"
+msgid "Start"
+msgstr "起動"
+
+msgctxt "UI"
+msgid "Start in menu"
+msgstr "メニュー 起動"
+
+msgctxt "UI"
+msgid "Start the VM to create a checkpoint."
+msgstr "チェックポイントの作成には VM の起動が必要です。"
+
+msgctxt "UI"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "UI"
+msgid "Stop in menu"
+msgstr "メニュー 停止"
+
+msgctxt "UI"
+msgid "Stop the VM and start it from VMStudio to enable branching."
+msgstr "VM を停止して VMStudio から起動し直すと分岐できます"
+
+msgctxt "UI"
+msgid "Stop the VM to change this setting."
+msgstr "VM を停止すると変更できます。"
+
+msgctxt "UI"
+msgid "System disk"
+msgstr "システム領域"
+
+msgctxt "UI"
+msgid "System disk (GiB)"
+msgstr "システム領域 (GiB)"
+
+msgctxt "UI"
+msgid "Template name"
+msgstr "テンプレート名"
+
+msgctxt "UI"
+msgid "Template"
+msgstr "テンプレートを選ぶ"
+
+msgctxt "UI"
+msgid "Templates"
+msgstr "テンプレート"
+
+msgctxt "UI"
+msgid "Terminal"
+msgstr "ターミナル"
+
+msgctxt "UI"
+msgid "The VM list is unavailable because the operation journal couldn't be read."
+msgstr "操作記録を読めないため、一覧を表示できません。"
+
+msgctxt "UI"
+msgid "The image is downloaded on first start, even when network access is off."
+msgstr "外部通信がオフでも、初回起動時にイメージをダウンロードします。"
+
+msgctxt "UI"
+msgid "The lock prevents concurrent operations on this VM. Check that the previous operation has finished before releasing it."
+msgstr "同じ VM で複数の操作が同時に実行されないようにしています。解除する前に、前の操作が終わったことを確認してください。"
+
+msgctxt "UI"
+msgid "The maximum space for installed software and system changes. Only written data uses host storage. You can increase this limit later."
+msgstr "インストールしたソフトやシステム変更の上限です。書き込んだ分だけ保存先を使います。後から増やせますが、減らせません。"
+
+msgctxt "UI"
+msgid "The maximum space for working data. Only written data uses host storage. You can increase this limit later."
+msgstr "作業データの上限です。書き込んだ分だけ保存先を使います。後から増やせますが、減らせません。"
+
+msgctxt "UI"
+msgid "The new VM inherits the source VM's storage limits."
+msgstr "元の VM の容量を引き継ぎます。"
+
+msgctxt "UI"
+msgid "The original image is unknown, so this template can't be saved."
+msgstr "元のイメージが不明なため保存できません。"
+
+msgctxt "UI"
+msgid "Not reported"
+msgstr "情報なし"
+
+msgctxt "UI"
+msgid "The smolvm list has no image information. This is normal for VMs created from the built-in image."
+msgstr "smolvm の一覧にイメージの情報がありません。内蔵のイメージで作成した VM では、この表示になります。"
+
+msgctxt "UI"
+msgid "The source VM is preserved."
+msgstr "元の VM はそのまま残ります。"
+
+msgctxt "UI"
+msgid "To delete this VM, open More actions."
+msgstr "VM の削除は「その他の操作」から"
+
+msgctxt "UI"
+msgid "Try refreshing the list."
+msgstr "一覧の取得を再試行してください。"
+
+msgctxt "UI"
+msgid "Undo"
+msgstr "元に戻す"
+
+msgctxt "UI"
+msgid "Custom network settings"
+msgstr "個別の通信設定あり"
+
+msgctxt "UI"
+msgid "Unknown"
+msgstr "不明"
+
+msgctxt "UI"
+msgid "Usage"
+msgstr "使用状況"
+
+msgctxt "UI"
+msgid "Usage: {0}"
+msgstr "使用状況 {0}"
+
+msgctxt "UI"
+msgid "VM list"
+msgstr "VM 一覧"
+
+msgctxt "UI"
+msgid "VM name"
+msgstr "VM 名"
+
+msgctxt "UI"
+msgid "VMStudio (simulation)"
+msgstr "VMStudio (シミュレーション)"
+
+msgctxt "UI"
+msgid "VMStudio uses the operation journal to recover unfinished operations when it reopens. After you reset the journal, it can no longer track the operations in the backup."
+msgstr "操作記録は、VMStudio を開き直したときに未完了の操作を確認するためのファイルです。初期化すると、バックアップした記録にある操作は追跡できなくなります。"
+
+msgctxt "UI"
+msgid "Virtual machines"
+msgstr "仮想マシン"
+
+msgctxt "UI"
+msgid "Wait for the VM list to load."
+msgstr "VM の一覧が表示されるまでお待ちください。"
+
+msgctxt "UI"
+msgid "Wait for the VM to finish creating."
+msgstr "作成が終わるまでお待ちください。"
+
+msgctxt "UI"
+msgid "Wait for the operation to finish."
+msgstr "操作が終わるまでお待ちください。"
+
+msgctxt "UI"
+msgid "{0} Select Refresh to reload the list."
+msgstr "{0} 「更新」で一覧を読み直してください。"
+
+msgctxt "UI"
+msgid "{0}, {1}, {2} / {3}"
+msgstr "{0}、{1}　{2} / {3}"
+
+msgctxt "Messages"
+msgid "Specify 1–32 GiB for the data disk and the system disk."
+msgstr "ディスクとシステム領域には 1〜32 GiB を指定してください。"
+
+msgctxt "Messages"
+msgid "Check the image reference."
+msgstr "イメージの指定を確認してください。"
+
+msgctxt "Messages"
+msgid "The CPU or memory value exceeds the host limits."
+msgstr "CPU またはメモリがホストの範囲外です。"
+
+msgctxt "Messages"
+msgid "Couldn’t read templates."
+msgstr "テンプレートを読めません。"
+
+msgctxt "Messages"
+msgid "Couldn’t save templates. Check the destination’s free space and permissions."
+msgstr "テンプレートを保存できません。保存先の空き容量とアクセス権を確認してください。"
+
+msgctxt "Messages"
+msgid "Enter a template name between 1 and 64 characters."
+msgstr "テンプレート名は 1〜64 文字で入力してください。"
+
+msgctxt "Messages"
+msgid "A template with this name already exists."
+msgstr "同じ名前のテンプレートがあります。"
+
+msgctxt "Messages"
+msgid "You can save up to 50 templates."
+msgstr "テンプレートは 50 件までです。"
+
+msgctxt "Messages"
+msgid "This template can’t be changed."
+msgstr "対象のテンプレートを変更できません。"
+
+msgctxt "Messages"
+msgid "The template was not found."
+msgstr "対象のテンプレートが見つかりません。"
+
+msgctxt "Messages"
+msgid "Templates are being saved in another window."
+msgstr "別の画面でテンプレートを保存中です。"
+
+msgctxt "Messages"
+msgid "Templates have changed. Reopen VMStudio."
+msgstr "テンプレートが変更されています。VMStudio を開き直してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the checkpoint."
+msgstr "チェックポイントを確認できません。"
+
+msgctxt "Messages"
+msgid "Couldn’t read or write the checkpoint list."
+msgstr "チェックポイントの一覧を読み書きできません。"
+
+msgctxt "Messages"
+msgid "Wait for the checkpoint operation to finish before changing it."
+msgstr "処理中のチェックポイントは変更できません。"
+
+msgctxt "Messages"
+msgid "Enter a name between 1 and 128 characters."
+msgstr "名前は 1〜128 文字で入力してください。"
+
+msgctxt "Messages"
+msgid "There isn’t enough free space to save the checkpoint."
+msgstr "チェックポイントを保存する空き容量が不足しています。"
+
+msgctxt "Messages"
+msgid "The smolvm version differs from the version used to save the checkpoint."
+msgstr "チェックポイントの保存時と smolvm のバージョンが異なります。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the operation journal."
+msgstr "操作記録を確認できません。"
+
+msgctxt "Messages"
+msgid "The checkpoints changed. Deletion was canceled. Select Delete again."
+msgstr "チェックポイントが変わったため、削除を中止しました。もう一度削除を選んでください。"
+
+msgctxt "Messages"
+msgid "The checkpoint record changed. Check the list for remaining checkpoints."
+msgstr "チェックポイントの記録が変わりました。残りを一覧で確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t delete the file. Its record was kept in the list."
+msgstr "ファイルを削除できません。一覧の記録は保持しました。"
+
+msgctxt "Messages"
+msgid "The storage location is unavailable."
+msgstr "保存先を利用できません。"
+
+msgctxt "Messages"
+msgid "This backend doesn’t support checkpoints."
+msgstr "このバックエンドはチェックポイントに対応していません。"
+
+msgctxt "Messages"
+msgid "Only a running VM can be saved."
+msgstr "実行中の VM だけ保存できます。"
+
+msgctxt "Messages"
+msgid "The VM state changed."
+msgstr "VM の状態が変わりました。"
+
+msgctxt "Messages"
+msgid "Couldn’t start saving the checkpoint."
+msgstr "チェックポイントの作成を開始できません。"
+
+msgctxt "Messages"
+msgid "Check the name of the new VM."
+msgstr "新しい VM の名前を確認してください。"
+
+msgctxt "Messages"
+msgid "The new VM name is already in use."
+msgstr "新しい VM 名はすでに使われています。"
+
+msgctxt "Messages"
+msgid "Couldn’t start creating the new VM."
+msgstr "新しい VM の作成を開始できません。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the result. Check the checkpoint list."
+msgstr "作成結果を確認できません。チェックポイントの一覧を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t save the file."
+msgstr "保存できません。"
+
+msgctxt "Messages"
+msgid "Couldn’t identify the storage location."
+msgstr "保存先を確認できません。"
+
+msgctxt "Messages"
+msgid "Couldn’t check free space at the storage location."
+msgstr "保存先の空き容量を確認できません。"
+
+msgctxt "Messages"
+msgid "CPU {0}  Memory {1} MB"
+msgstr "CPU {0}　メモリ {1} MB"
+
+msgctxt "Messages"
+msgid "Host CPU  {0} (1 core = 100%)\nGuest memory  {1} / {2} MiB"
+msgstr "ホスト CPU  {0}(1 コア = 100 %)\nゲストから見たメモリ  {1} / {2} MiB"
+
+msgctxt "Messages"
+msgid "Unavailable"
+msgstr "取得できません"
+
+msgctxt "Messages"
+msgid "[redacted]"
+msgstr "［伏字］"
+
+msgctxt "Messages"
+msgid "smolvm can’t start this VM because the path to its network socket is too long."
+msgstr "smolvm が通信に使うファイルのパスが長すぎるため、VM を起動できません。"
+
+msgctxt "Messages"
+msgid "Some smolvm files are missing. Check that all files from its ZIP are in the same folder."
+msgstr "smolvm のファイルが不足しています。公式の ZIP に入っていたファイルがすべて同じフォルダーにあることを確認してください。"
+
+msgctxt "Messages"
+msgid "The smolvm error text may contain sensitive information and is hidden."
+msgstr "smolvm のエラーメッセージには秘密情報が含まれるおそれがあるため、表示しません。"
+
+msgctxt "Messages"
+msgid "smolvm isn’t registered."
+msgstr "smolvm が登録されていません。"
+
+msgctxt "Messages"
+msgid "In Settings, click Browse… to choose smolvm.exe, then click Apply settings. The ? next to Executable shows the download URL."
+msgstr "設定の「参照…」で smolvm.exe を選び、「設定を適用」を押してください。ダウンロード先は「実行ファイル」の ? に表示されます。"
+
+msgctxt "Messages"
+msgid "Enter the absolute path to smolvm.exe."
+msgstr "smolvm.exe の絶対パスを指定してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t find smolvm. Check the path in Settings."
+msgstr "smolvm が見つかりません。設定で場所を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t start smolvm. Check that all files from its ZIP are in the same folder and that you have permission to run it."
+msgstr "smolvm を起動できません。公式の ZIP に入っていたファイルがすべて同じフォルダーにあることと、実行権限を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t save settings. Check write access to the settings folder."
+msgstr "設定を保存できません。設定フォルダーの書き込み権限を確認してください。"
+
+msgctxt "Messages"
+msgid "Check the operation journal’s contents and read permissions."
+msgstr "操作記録の読み取り権限とファイルの内容を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t back up the journal. Check the file permissions."
+msgstr "記録をバックアップできませんでした。ファイルの権限を確認してください。"
+
+msgctxt "Messages"
+msgid "Some operation records are unconfirmed. Check the journal and settings."
+msgstr "未確認の操作記録があります。操作記録と設定を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t confirm whether the VM was created. Select Refresh to check the list."
+msgstr "VM を作成できたか確認できませんでした。「更新」を押して、一覧に VM があるか確認してください。"
+
+msgctxt "Messages"
+msgid "Unknown"
+msgstr "不明"
+
+msgctxt "Messages"
+msgid "Operation"
+msgstr "操作"
+
+msgctxt "Messages"
+msgid "Inventory"
+msgstr "一覧取得"
+
+msgctxt "Messages"
+msgid "Disk"
+msgstr "ディスク"
+
+msgctxt "Messages"
+msgid "Drive {0}:"
+msgstr "{0}: ドライブ"
+
+msgctxt "Messages"
+msgid "{0} is low on free space ({1} GB remaining). Free up space and try again."
+msgstr "{0}の空き容量が不足しています(残り {1} GB)。空きを増やしてから再試行してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t retrieve the VM list."
+msgstr "VM の一覧を取得できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t parse the VM list. Check the smolvm version and state."
+msgstr "VM の一覧を読み取れませんでした。smolvm のバージョンと状態を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t find smolvm. Check the executable path in Settings."
+msgstr "smolvm が見つかりません。設定で実行ファイルの場所を確認してください。"
+
+msgctxt "Messages"
+msgid "smolvm couldn’t list the VMs. Try again."
+msgstr "smolvm の一覧取得に失敗しました。再試行してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t load the list. Check the smolvm state and settings."
+msgstr "一覧の取得に失敗しました。smolvm の状態と設定を確認してください。"
+
+msgctxt "Messages"
+msgid "smolvm is unavailable."
+msgstr "smolvm を利用できません。"
+
+msgctxt "Messages"
+msgid "Couldn’t complete the checkpoint operation."
+msgstr "チェックポイントの操作を完了できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t open the terminal."
+msgstr "ターミナルを開けませんでした。"
+
+msgctxt "Messages"
+msgid "The terminal is unavailable in simulation. Open it on a live VM."
+msgstr "シミュレーションではターミナルを開けません。実際の VM で開いてください。"
+
+msgctxt "Messages"
+msgid "Can’t connect now. Check the VM state."
+msgstr "現在は接続できません。VM の状態を確認してください。"
+
+msgctxt "Messages"
+msgid "Check the smolvm path in Settings and reopen the terminal."
+msgstr "設定で smolvm の場所を確認してから、ターミナルを開き直してください。"
+
+msgctxt "Messages"
+msgid "VM deletion was canceled."
+msgstr "VM の削除を中止しました。"
+
+msgctxt "Messages"
+msgid "Deletion was canceled because the VM started."
+msgstr "VM が起動されたため、削除を中止しました。"
+
+msgctxt "Messages"
+msgid "Couldn’t read the operation journal."
+msgstr "操作記録を読み取れませんでした。"
+
+msgctxt "Messages"
+msgid "Check free disk space and file permissions."
+msgstr "ディスクの空き容量とファイルの権限を確認してください。"
+
+msgctxt "Messages"
+msgid "The VM was deleted, but some checkpoints remain."
+msgstr "VM は削除されましたが、チェックポイントが残っています。"
+
+msgctxt "Messages"
+msgid "Couldn’t save the checkpoint."
+msgstr "チェックポイントを保存できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t check the VM’s state. Select Retry to refresh the list."
+msgstr "VM の状態を確認できませんでした。「再試行」で一覧を更新してください。"
+
+msgctxt "Messages"
+msgid "The VM’s state changed. The operation was canceled. Check the list."
+msgstr "VM の状態が変わったため、操作を中止しました。一覧を確認してください。"
+
+msgctxt "Messages"
+msgid "The reported network setting differs from the requested setting. Check the current setting."
+msgstr "現在の通信設定が指定した内容と異なります。表示中の設定を確認してください。"
+
+msgctxt "Messages"
+msgid "Wait for this VM’s operation to finish and try again."
+msgstr "この VM の操作が完了してから再試行してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t save the operation journal. Check free space and write permissions."
+msgstr "操作記録を保存できませんでした。空き容量と書き込み権限を確認してください。"
+
+msgctxt "Messages"
+msgid "This backend doesn’t support this operation."
+msgstr "このバックエンドはこの操作に対応していません。"
+
+msgctxt "Messages"
+msgid "Check the VM name, image, CPU count, and memory size."
+msgstr "名前・イメージ・CPU・メモリの指定を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the smolvm result. Select Retry to refresh the list."
+msgstr "smolvm の処理結果を確認できませんでした。「再試行」で一覧を更新してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t refresh the list after the operation. Select Retry."
+msgstr "操作後の一覧取得に失敗しました。「再試行」で一覧を更新してください。"
+
+msgctxt "Messages"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "Messages"
+msgid "The system disk has the requested size. The data disk does not."
+msgstr "システム領域は指定した容量になりました。ディスクは指定した容量になっていません。"
+
+msgctxt "Messages"
+msgid "The data disk has the requested size. The system disk does not."
+msgstr "ディスクは指定した容量になりました。システム領域は指定した容量になっていません。"
+
+msgctxt "Messages"
+msgid "Neither the data disk nor the system disk has the requested size."
+msgstr "ディスクとシステム領域は指定した容量になっていません。"
+
+msgctxt "Messages"
+msgid "The data disk does not have the requested size."
+msgstr "ディスクは指定した容量になっていません。"
+
+msgctxt "Messages"
+msgid "The system disk does not have the requested size."
+msgstr "システム領域は指定した容量になっていません。"
+
+msgctxt "Messages"
+msgid "Busy: waiting for a response"
+msgstr "処理中: 応答待ち"
+
+msgctxt "Messages"
+msgid "Creating…"
+msgstr "作成中…"
+
+msgctxt "Messages"
+msgid "Deleting…"
+msgstr "削除中…"
+
+msgctxt "Messages"
+msgid "Saving…"
+msgstr "保存中…"
+
+msgctxt "Messages"
+msgid "Starting…"
+msgstr "起動中…"
+
+msgctxt "Messages"
+msgid "Increasing storage…"
+msgstr "容量を変更中…"
+
+msgctxt "Messages"
+msgid "Changing network settings…"
+msgstr "通信設定を変更中…"
+
+msgctxt "Messages"
+msgid "Branching…"
+msgstr "分岐中…"
+
+msgctxt "Messages"
+msgid "Stopping…"
+msgstr "停止中…"
+
+msgctxt "Messages"
+msgid "Frozen (branch source)"
+msgstr "凍結中(分岐の元)"
+
+msgctxt "Messages"
+msgid "Not created"
+msgstr "未作成"
+
+msgctxt "Messages"
+msgid "Running"
+msgstr "実行中"
+
+msgctxt "Messages"
+msgid "Unknown state"
+msgstr "状態不明"
+
+msgctxt "Messages"
+msgid "Never started"
+msgstr "未起動"
+
+msgctxt "Messages"
+msgid "Stopped"
+msgstr "停止中"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the last operation. Check the VM state."
+msgstr "前回の操作結果を確認できません。VM の状態を確認してください。"
+
+msgctxt "Messages"
+msgid "Waiting for smolvm to finish."
+msgstr "smolvm の処理がまだ終わっていません。終了を待っています。"
+
+msgctxt "Messages"
+msgid "Couldn’t retrieve the branch source. Refresh the list."
+msgstr "分岐元の情報を取得できません。一覧を更新してください。"
+
+msgctxt "Messages"
+msgid "Delete the remaining branches first."
+msgstr "分岐した VM が残っています。先に分岐した VM を削除してください。"
+
+msgctxt "Messages"
+msgid "smolvm reported this VM as unreachable. Check its state."
+msgstr "smolvm が unreachable を返しました。VM の状態を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t retrieve the list to verify the state. Select Refresh."
+msgstr "一覧の取得に失敗したため、状態を確認できません。「更新」で再試行してください。"
+
+msgctxt "Messages"
+msgid "No state information is available. Select Refresh to check again."
+msgstr "利用できる状態情報がありません。「更新」で状態を確認してください。"
+
+msgctxt "Messages"
+msgid "All data on this VM’s disk will be permanently lost."
+msgstr "この VM のディスクの内容はすべて失われ、元に戻せません。"
+
+msgctxt "Messages"
+msgid "Other VMs created from its checkpoints will remain."
+msgstr "チェックポイントから作成した別の VM は残ります。"
+
+msgctxt "Messages"
+msgid "Source VM unknown"
+msgstr "元の VM は不明"
+
+msgctxt "Messages"
+msgid "Source VM: {0}"
+msgstr "元の VM: {0}"
+
+msgctxt "Messages"
+msgid "Source VM deleted ({0})"
+msgstr "元の VM は削除済み({0})"
+
+msgctxt "Messages"
+msgid "Source VM: {0} (state unknown)"
+msgstr "元の VM: {0}(状態不明)"
+
+msgctxt "Messages"
+msgid "Time unknown"
+msgstr "時刻不明"
+
+msgctxt "Messages"
+msgid "Unverified · in use"
+msgstr "確認できません・使用中"
+
+msgctxt "Messages"
+msgid "Unverified"
+msgstr "確認できません"
+
+msgctxt "Messages"
+msgid "In use"
+msgstr "使用中"
+
+msgctxt "Messages"
+msgid "Creating"
+msgstr "作成中"
+
+msgctxt "Messages"
+msgid "Before changes {0}"
+msgstr "作業前 {0}"
+
+msgctxt "Messages"
+msgid "Couldn’t submit the operation."
+msgstr "操作を受け付けられません。"
+
+msgctxt "Messages"
+msgid "Enter a name."
+msgstr "名前を入力してください。"
+
+msgctxt "Messages"
+msgid "Start with an ASCII letter or digit. Use up to 128 letters, digits, underscores, or hyphens. Avoid consecutive or trailing hyphens."
+msgstr "名前は半角英数字で始め、128 文字以内の英数字・_・- を使ってください。連続または末尾の - は使えません。"
+
+msgctxt "Messages"
+msgid "A VM with this name already exists. Enter another name."
+msgstr "同名の VM があります。別の名前を入力してください。"
+
+msgctxt "Messages"
+msgid "Enter only an image name. Command options aren’t supported."
+msgstr "オプションは使えません。イメージ名だけを入力してください。"
+
+msgctxt "Messages"
+msgid "Enter a registry image reference."
+msgstr "レジストリのイメージ参照を入力してください。"
+
+msgctxt "Messages"
+msgid "Enter a whole number from 1 to {0}."
+msgstr "1〜{0} の整数を入力してください。"
+
+msgctxt "Messages"
+msgid "Enter a whole number from 256 to {0} MiB."
+msgstr "256〜{0} MiB の整数を入力してください。"
+
+msgctxt "Messages"
+msgid "Enter a whole number from 1 to 32 GiB."
+msgstr "1〜32 GiB の整数を入力してください。"
+
+msgctxt "Messages"
+msgid "The requested capacity exceeds the drive’s available space ({0} GB). Using the full capacity would fill the drive."
+msgstr "指定した容量が、ドライブの空き容量({0} GB)を超えています。すべて使用すると、ドライブの空き容量がなくなります。"
+
+msgctxt "Messages"
+msgid "1–{0} vCPU"
+msgstr "1〜{0} vCPU"
+
+msgctxt "Messages"
+msgid "256–{0} MiB"
+msgstr "256〜{0} MiB"
+
+msgctxt "Messages"
+msgid "Couldn’t submit the operation. Reopen VMStudio."
+msgstr "操作を受け付けられません。VMStudio を開き直してください。"
+
+msgctxt "Messages"
+msgid "Delete this VM?"
+msgstr "VM を削除しますか?"
+
+msgctxt "Messages"
+msgid "Increase storage?"
+msgstr "容量を増やしますか?"
+
+msgctxt "Messages"
+msgid "Branch this VM?"
+msgstr "VM を分岐しますか?"
+
+msgctxt "Messages"
+msgid "Allow network access?"
+msgstr "外部通信を許可しますか?"
+
+msgctxt "Messages"
+msgid "Release the lock?"
+msgstr "ロックを解除しますか?"
+
+msgctxt "Messages"
+msgid "Back up and reset the operation journal?"
+msgstr "操作記録をバックアップして初期化しますか?"
+
+msgctxt "Messages"
+msgid "Delete this checkpoint?"
+msgstr "チェックポイントを削除しますか?"
+
+msgctxt "Messages"
+msgid "Delete this template?"
+msgstr "テンプレートを削除しますか?"
+
+msgctxt "Messages"
+msgid "Checkpoint: {0}"
+msgstr "チェックポイント「{0}」"
+
+msgctxt "Messages"
+msgid "Template: {0}"
+msgstr "テンプレート「{0}」"
+
+msgctxt "Messages"
+msgid "Branch"
+msgstr "分岐する"
+
+msgctxt "Messages"
+msgid "Increase storage"
+msgstr "容量を増やす"
+
+msgctxt "Messages"
+msgid "Allow network access"
+msgstr "外部通信を許可"
+
+msgctxt "Messages"
+msgid "Release lock"
+msgstr "ロックを解除"
+
+msgctxt "Messages"
+msgid "Back up and reset"
+msgstr "バックアップして初期化"
+
+msgctxt "Messages"
+msgid "Increase at least one limit. The maximum is 32 GiB."
+msgstr "どちらかの容量を、今より大きく 32 GiB 以下の値にしてください。"
+
+msgctxt "Messages"
+msgid "Storage limits can’t be reduced later."
+msgstr "容量は後から減らせません。"
+
+msgctxt "Messages"
+msgid "Programs inside the VM will be able to access external networks, including the internet.\nDeny rules added from the CLI are not restored."
+msgstr "VM の中のプログラムが、インターネットなど外部と通信できるようになります。\nCLI で追加した拒否ルールは復元されません。"
+
+msgctxt "Messages"
+msgid "Unfinished operations can no longer be tracked.\nCheck each VM before continuing."
+msgstr "未完了の操作を追跡できなくなります。\n各 VM の状態を確認してから続けてください。"
+
+msgctxt "Messages"
+msgid "The previous operation can no longer be tracked. Check the VM before continuing."
+msgstr "前回の操作を追跡できなくなります。VM の状態を確認してから続けてください。"
+
+msgctxt "Messages"
+msgid "The checkpoint file will be permanently deleted. Its source VM and VMs created from it will remain."
+msgstr "チェックポイントのファイルを削除します。この操作は元に戻せません。元の VM と、この時点から作成した VM は残ります。"
+
+msgctxt "Messages"
+msgid "These saved settings will be deleted. VMs created with this template will remain."
+msgstr "保存した作成設定を削除します。このテンプレートで作成した VM は残ります。"
+
+msgctxt "Messages"
+msgid "The target changed and the operation was canceled. Select it again."
+msgstr "対象が変わったため、操作を中止しました。もう一度選んでください。"
+
+msgctxt "Messages"
+msgid "Couldn’t open the folder. Select Details to see the journal location."
+msgstr "フォルダーを開けませんでした。「詳細」で操作記録の場所を確認してください。"
+
+msgctxt "Messages"
+msgid "The VMStudio limit (32 GiB) has been reached."
+msgstr "VMStudio で指定できる上限(32 GiB)に達しています。"
+
+msgctxt "Messages"
+msgid "Refresh the list to check current storage limits."
+msgstr "一覧を更新して現在の容量を確認してください。"
+
+msgctxt "Messages"
+msgid "{0} GiB (default)"
+msgstr "{0} GiB(既定)"
+
+msgctxt "Messages"
+msgid "The source VM will be frozen. You can start or delete it after deleting all its branches."
+msgstr "元の VM は凍結されます。分岐した VM をすべて削除するまで、元の VM は起動も削除もできません。"
+
+msgctxt "Messages"
+msgid "{0} (unavailable)"
+msgstr "{0}(利用不可)"
+
+msgctxt "Messages"
+msgid "Enter whole numbers for CPU and memory."
+msgstr "CPU とメモリは整数で入力してください。"
+
+msgctxt "Messages"
+msgid "Template saved."
+msgstr "テンプレートを保存しました。"
+
+msgctxt "Messages"
+msgid "Template updated."
+msgstr "テンプレートを更新しました。"
+
+msgctxt "Messages"
+msgid "The template changed."
+msgstr "テンプレートが変更されました。"
+
+msgctxt "Messages"
+msgid "Template deleted."
+msgstr "テンプレートを削除しました。"
+
+msgctxt "Messages"
+msgid "Couldn’t load the benchmark VM list."
+msgstr "測定用の VM 一覧を読み込めませんでした。"
+
+msgctxt "Messages"
+msgid "Other (enter a name)"
+msgstr "その他(名前を入力)"
+
+msgctxt "Messages"
+msgid "Wait for this VM’s operation to finish."
+msgstr "この VM の操作が完了するまでお待ちください。"
+
+msgctxt "Messages"
+msgid "Currently read-only. Check the operation journal."
+msgstr "現在は読み取り専用です。操作記録を確認してください。"
+
+msgctxt "Messages"
+msgid "Wait for the operation to finish and refresh the list."
+msgstr "操作が終わり、一覧を更新してから選んでください。"
+
+msgctxt "Messages"
+msgid "Stop the VM to increase its storage."
+msgstr "VM を停止すると容量を増やせます。"
+
+msgctxt "Messages"
+msgid "A checkpoint is in use. The VM can’t be deleted."
+msgstr "使用中のチェックポイントがあるため削除できません。"
+
+msgctxt "Messages"
+msgid "The VM left the list, so its menu was closed."
+msgstr "対象の VM が一覧から消えたため、メニューを閉じました。"
+
+msgctxt "Messages"
+msgid "Couldn’t find smolvm. Check Settings."
+msgstr "smolvm が見つかりません。設定を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t load the VM list. Select Refresh to try again."
+msgstr "VM の一覧を取得できませんでした。「更新」で再試行してください。"
+
+msgctxt "Messages"
+msgid "The reported network setting differs from the requested setting."
+msgstr "確認したネットワーク設定が指定した値と異なります。"
+
+msgctxt "Messages"
+msgid "Check the VM name, image, CPU count, and memory size you entered."
+msgstr "入力した VM 名・イメージ・CPU・メモリを確認してください。"
+
+msgctxt "Messages"
+msgid "This operation is unavailable in the current state. Check the list."
+msgstr "現在の状態ではこの操作を実行できません。一覧を確認してください。"
+
+msgctxt "Messages"
+msgid "This VM is busy."
+msgstr "この VM は処理中です。"
+
+msgctxt "Messages"
+msgid "Couldn’t save the operation record."
+msgstr "操作の記録を保存できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t retrieve the state."
+msgstr "状態を取得できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t write the activity log. VM operations can continue."
+msgstr "操作ログを書き込めません。VM の操作は続けられます。"
+
+msgctxt "Messages"
+msgid "Use --simulate or specify --smolvm followed by the executable’s absolute path."
+msgstr "起動引数は --simulate または --smolvm と実行ファイルの絶対パスを指定してください。"
+
+msgctxt "Messages"
+msgid "VMStudio is already running."
+msgstr "VMStudio はすでに起動しています。"
+
+msgctxt "Messages"
+msgid "Couldn’t open the operation journal. Check access to your user folder."
+msgstr "操作記録を開けません。ユーザーフォルダーのアクセス権を確認してください。"
+
+msgctxt "Messages"
+msgid "Couldn’t read the host CPU count and memory size."
+msgstr "ホストの CPU とメモリを取得できません。"
+
+msgctxt "Messages"
+msgid "Created {0}."
+msgstr "「{0}」を作成しました。"
+
+msgctxt "Messages"
+msgid "VM: {0}"
+msgstr "VM「{0}」"
+
+msgctxt "Messages"
+msgid "{0} exit code: {1}"
+msgstr "{0}の終了コード: {1}"
+
+msgctxt "Messages"
+msgid "The source VM will be frozen. You can start or delete it after deleting all its branches.\nInherited limits: data disk {0}, system disk {1}"
+msgstr "元の VM は凍結されます。分岐した VM をすべて削除するまで、元の VM は起動も削除もできません。\n引き継ぐ容量: ディスク {0}、システム領域 {1}"
+
+msgctxt "Messages"
+msgid "at least {0}"
+msgstr "{0} 以上"
+
+msgctxt "Messages"
+msgid "{0}  {1}"
+msgstr "{0}　{1}"
+
+msgctxt "Messages"
+msgid "{n} checkpoint ({0}) for this VM will also be deleted."
+msgid_plural "{n} checkpoints ({0}) for this VM will also be deleted."
+msgstr[0] "この VM のチェックポイント {n} 件({0})も削除されます。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify startup for VM {0}."
+msgstr "VM「{0}」の起動を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify startup for the VM."
+msgstr "VM の起動を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the storage change for VM {0}."
+msgstr "VM「{0}」の容量の変更を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the storage change for the VM."
+msgstr "VM の容量の変更を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the network change for VM {0}."
+msgstr "VM「{0}」のネットワーク変更を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify the network change for the VM."
+msgstr "VM のネットワーク変更を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify branching for VM {0}."
+msgstr "VM「{0}」の分岐を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify branching for the VM."
+msgstr "VM の分岐を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify shutdown for VM {0}."
+msgstr "VM「{0}」の停止を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify shutdown for the VM."
+msgstr "VM の停止を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify creation for VM {0}."
+msgstr "VM「{0}」の作成を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify creation for the VM."
+msgstr "VM の作成を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify deletion for VM {0}."
+msgstr "VM「{0}」の削除を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify deletion for the VM."
+msgstr "VM の削除を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify checkpoint creation for VM {0}."
+msgstr "VM「{0}」のチェックポイントの作成を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t verify checkpoint creation for the VM."
+msgstr "VM のチェックポイントの作成を確認できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t change all storage limits for VM {0}."
+msgstr "VM「{0}」の容量の一部を変更できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t change all storage limits for the VM."
+msgstr "VM の容量の一部を変更できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t change the storage limits for VM {0}."
+msgstr "VM「{0}」の容量を変更できませんでした。"
+
+msgctxt "Messages"
+msgid "Couldn’t change the storage limits for the VM."
+msgstr "VM の容量を変更できませんでした。"
+
+msgctxt "UI"
+msgid "1–32 GiB"
+msgstr "1〜32 GiB"
+
+msgctxt "Messages"
+msgid "Close the VM terminal before switching executables."
+msgstr "ターミナルを閉じてから切り替えてください。"
+
+msgctxt "Messages"
+msgid "Check that the operation has finished and that you can read and write the operation journal."
+msgstr "未完了の操作がないか、操作記録を読み書きできるかを確認してください。"
+
+msgctxt "Messages"
+msgid "A pending operation belongs to smolvm {0}. Switch to smolvm {0} to recover it."
+msgstr "未完了の操作があります。回復するには smolvm {0} に切り替えてください。"
+
+msgctxt "Messages"
+msgid "The executable now reports smolvm {0}. Browse to register it again."
+msgstr "実行ファイルのバージョンが smolvm {0} に変わりました。「参照…」で登録し直してください。"
+
+msgctxt "Messages"
+msgid "Select an executable that reports smolvm MAJOR.MINOR.PATCH."
+msgstr "バージョンを「smolvm 1.46.5」のような形式で表示する実行ファイルを選んでください。"
+
+msgctxt "UI"
+msgid "This checkpoint was saved with smolvm {0}. Switch to smolvm {0} to create a VM from it."
+msgstr "このチェックポイントは smolvm {0} で保存しました。ここから VM を作成するには、smolvm {0} に切り替えてください。"
+
+msgctxt "UI"
+msgid "Select a completed and verified checkpoint."
+msgstr "作成と検証が完了したチェックポイントを選んでください。"
+
+msgctxt "UI"
+msgid "There are no VMs for this version yet. To see VMs from another version, switch to that version."
+msgstr "このバージョンで作成した VM はまだありません。ほかのバージョンの VM は、バージョンを切り替えると表示されます。"
+
+msgctxt "UI"
+msgid "Download smolvm from https://github.com/smol-machines/smolvm/releases. Each version uses its own VM storage."
+msgstr "smolvm は https://github.com/smol-machines/smolvm/releases からダウンロードできます。VM の保存先はバージョンごとに分かれています。"
+
+msgctxt "UI"
+msgid "Select an executable"
+msgstr "実行ファイルを選ぶ"
+
+msgctxt "UI"
+msgid "File not found: {0}"
+msgstr "ファイルが見つかりません: {0}"
+
+msgctxt "UI"
+msgid "Remove from list"
+msgstr "一覧から外す"
+
+msgctxt "UI"
+msgid "Select or browse for smolvm.exe."
+msgstr "smolvm.exe を一覧か「参照…」で選んでください。"
+
+msgctxt "UI"
+msgid "Executable not found. Browse to register its new location."
+msgstr "実行ファイルが見つかりません。「参照…」で新しい場所を登録してください。"
+
+msgctxt "Messages"
+msgid "Started successfully ({0})"
+msgstr "起動成功({0})"
+
+msgctxt "Messages"
+msgid "Started successfully (smolvm {0}, {1})"
+msgstr "起動成功(smolvm {0}、{1})"
+
+msgctxt "UI"
+msgid "Remove {0} from image history"
+msgstr "「{0}」をイメージの履歴から削除"
+
+msgctxt "UI"
+msgid "Remove the selected destinations before enabling unrestricted access."
+msgstr "接続先の制限を解除するには、選択した接続先を外してください。"
+
+msgctxt "UI"
+msgid "Destinations are unavailable while network access is unrestricted."
+msgstr "外部通信が無制限のときは、接続先を選択できません。"
+
+msgctxt "UI"
+msgid "Choose destinations when creating the VM."
+msgstr "接続先は VM の作成時に選択します。"
+
+msgctxt "UI"
+msgid "VMStudio cannot change this network configuration."
+msgstr "この VM の通信の設定は、VMStudio では変更できません。"
+
+msgctxt "UI"
+msgid "Network settings can’t be changed in the VM’s current state."
+msgstr "現在の状態では通信設定を変更できません。"
+
+msgctxt "UI"
+msgid "Selected destinations only"
+msgstr "選択した接続先のみ"
+
+msgctxt "UI"
+msgid "AI agents"
+msgstr "AI エージェント"
+
+msgctxt "UI"
+msgid "Services"
+msgstr "サービス"
+
+msgctxt "UI"
+msgid "No verified items are available in this version."
+msgstr "このバージョンの VMStudio で選択できる項目はありません。"
+
+msgctxt "UI"
+msgid "Additional destinations"
+msgstr "追加した接続先"
+
+msgctxt "UI"
+msgid "{0} (includes subdomains)"
+msgstr "{0} (子ドメインを含む)"
+
+msgctxt "UI"
+msgid "Remove"
+msgstr "削除"
+
+msgctxt "UI"
+msgid "Remove {0}"
+msgstr "{0} を削除"
+
+msgctxt "UI"
+msgid "Keep at least one destination. Create a new VM for offline use."
+msgstr "接続先をすべて外すことはできません。外部通信を使わない場合は、VM を新しく作成してください。"
+
+msgctxt "UI"
+msgid "Show less"
+msgstr "折りたたむ"
+
+msgctxt "UI"
+msgid "Show {0} more"
+msgstr "ほか {0} 件"
+
+msgctxt "UI"
+msgid "Host name"
+msgstr "ホスト名"
+
+msgctxt "UI"
+msgid "Include subdomains"
+msgstr "子ドメインも含める"
+
+msgctxt "UI"
+msgid "Add destination"
+msgstr "接続先を追加"
+
+msgctxt "UI"
+msgid "Without a selected destination, the VM cannot access external networks."
+msgstr "接続先を選択しない場合、VM は外部と通信できません。"
+
+msgctxt "UI"
+msgid "This VM can connect only to the agents and services you select and the hosts you add."
+msgstr "チェックした項目と、追加した接続先への通信だけを許可します。"
+
+msgctxt "UI"
+msgid "Data in this VM can be sent to any allowed host."
+msgstr "VM 内のデータが、許可した接続先に送信されるおそれがあります。"
+
+msgctxt "UI"
+msgid "VMStudio doesn’t install agents or sign you in. Follow each agent’s official instructions inside the VM."
+msgstr "VMStudio はエージェントのインストールやログインを行いません。VM 内で各エージェントの公式手順に従ってください。"
+
+msgctxt "Messages"
+msgid "Enter a host name."
+msgstr "ホスト名を入力してください。"
+
+msgctxt "Messages"
+msgid "Wildcards (*) and a leading = cannot be used. Select Include subdomains to allow subdomains."
+msgstr "ワイルドカード(*)と = は使えません。子ドメインへの接続も許可するには「子ドメインも含める」を選択してください。"
+
+msgctxt "Messages"
+msgid "IP addresses cannot be used. Enter a host name."
+msgstr "IP アドレスは使えません。ホスト名を入力してください。"
+
+msgctxt "Messages"
+msgid "This destination is already allowed."
+msgstr "この接続先はすでに許可されています。"
+
+msgctxt "Messages"
+msgid "Check the selected destinations and network mode."
+msgstr "選択した接続先と外部通信の設定を確認してください。"
+
+msgctxt "Messages"
+msgid "Allowed hosts: {0}"
+msgstr "許可されているホスト名: {0}"
+
+msgctxt "Messages"
+msgid "Private network exceptions: {0}"
+msgstr "プライベート範囲の例外: {0}"
+
+msgctxt "Messages"
+msgid "IP ranges ({0}): {1}"
+msgstr "IP アドレスの範囲({0} 件): {1}"
+
+msgctxt "Messages"
+msgid "VMStudio cannot tell whether smolvm derived these ranges from a host or they were added separately."
+msgstr "この範囲を smolvm が接続先から自動で設定したのか、個別に追加したのかは判別できません。"
+
+msgctxt "Messages"
+msgid "{0}: Existing connections may remain open. Restart the VM to close them."
+msgstr "{0}: すでに開いている接続は、すぐには切れないことがあります。開いている接続を確実に閉じるには VM を再起動してください。"
+
+msgctxt "UI"
+msgid "Destinations"
+msgstr "接続先"
+
+msgctxt "UI"
+msgid "{0} (exact host)"
+msgstr "{0} (このホストのみ)"
+
+msgctxt "UI"
+msgid "Tested in VMStudio on Windows (smolvm {0})"
+msgstr "確認方法: VMStudio の実機テスト(smolvm {0})"
+
+msgctxt "UI"
+msgid "Claude Code’s documentation says it needs at least 4 GB of memory."
+msgstr "Claude Code の公式ドキュメントでは、4 GB 以上のメモリが必要とされています。"
+
+msgctxt "UI"
+msgid "Destinations for {0}"
+msgstr "{0} の接続先"
+
+msgctxt "UI"
+msgid "This host already has a different matching rule. Remove it from Additional destinations first."
+msgstr "同じホストが異なる条件で登録されています。「追加した接続先」からそのホストを削除してください。"
+
+msgctxt "UI"
+msgid "Verified {0} · Catalog {1}"
+msgstr "確認日 {0}・一覧のバージョン {1}"
+
+msgctxt "Messages"
+msgid "{0} (unavailable network item: {1})"
+msgstr "{0} (利用できない通信項目: {1})"
+
+msgctxt "Messages"
+msgid "Credential destinations: {0}"
+msgstr "認証の置き換えの接続先: {0}"
+
+msgctxt "UI"
+msgid "AI agents and services"
+msgstr "AI エージェントとサービス"
+
+msgctxt "Messages"
+msgid "The request timed out after 5 seconds."
+msgstr "5 秒以内に応答がありませんでした。"
+
+msgctxt "Messages"
+msgid "The smolvm process could not start or stopped unexpectedly."
+msgstr "smolvm を起動できなかったか、途中で終了しました。"
+
+msgctxt "Messages"
+msgid "The output was truncated."
+msgstr "出力が途中で切れています。"
+
+msgctxt "Messages"
+msgid "The response format was unexpected."
+msgstr "応答の形式が正しくありません。"
+
+msgctxt "Messages"
+msgid "No timestamp"
+msgstr "時刻なし"
+
+msgctxt "Messages"
+msgid "DNS lookup"
+msgstr "名前の問い合わせ"
+
+msgctxt "Messages"
+msgid "TCP connection"
+msgstr "TCP 接続"
+
+msgctxt "Messages"
+msgid "UDP send"
+msgstr "UDP 送信"
+
+msgctxt "UI"
+msgid "Denied connections"
+msgstr "拒否された通信"
+
+msgctxt "UI"
+msgid "Up to 50 recent events"
+msgstr "直近 50 件まで"
+
+msgctxt "UI"
+msgid "Refresh denied connections"
+msgstr "拒否された通信を更新"
+
+msgctxt "UI"
+msgid "Couldn’t read denied connections. {0}"
+msgstr "拒否された通信の記録を読めません。{0}"
+
+msgctxt "UI"
+msgid "No records found. This does not tell you whether connections were allowed or denied."
+msgstr "記録は見つかりません。実際に通信が許可・拒否されたかは、この表示からは分かりません。"
+
+msgctxt "UI"
+msgid "If a required destination is blocked, enter its host name under Additional destinations."
+msgstr "必要な接続先が拒否されている場合は、「追加した接続先」にホスト名を追加してください。"
+
+msgctxt "UI"
+msgid "Reading denied connections…"
+msgstr "読み込んでいます…"

@@ -1,0 +1,44 @@
+{
+  "mixed": [
+    {
+      "timestamp": "2026-12-30T13:04:50Z",
+      "operation": "resolve",
+      "dest": "pypi.org"
+    },
+    {
+      "timestamp": "",
+      "operation": "sendto",
+      "dest": "192.0.2.1:53"
+    },
+    {
+      "timestamp": "2026-12-30T13:04:50Z",
+      "operation": "other",
+      "dest": "other.invalid"
+    },
+    {
+      "timestamp": "2026-12-30T13:04:50Z",
+      "operation": "connect",
+      "dest": "192.0.2.2:443"
+    }
+  ],
+  "notArray": {
+    "timestamp": "2026-12-30T13:04:50Z",
+    "operation": "resolve",
+    "dest": "pypi.org"
+  },
+  "missingField": [
+    {
+      "timestamp": "2026-12-30T13:04:50Z",
+      "operation": "resolve",
+      "dest": "pypi.org"
+    },
+    {
+      "timestamp": "",
+      "operation": "connect"
+    }
+  ],
+  "nonzero": {
+    "exitCode": 1,
+    "stdout": []
+  }
+}

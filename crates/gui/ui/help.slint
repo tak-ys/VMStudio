@@ -1,0 +1,58 @@
+import { Theme } from "theme.slint";
+import { BodyText } from "typography.slint";
+
+export global HelpTip {
+    out property <string> network-text: @tr("UI" => "Allow this VM to access external networks, including the internet. You can change this setting while the VM is stopped.");
+    in-out property <string> message;
+    in-out property <{x: length, y: length}> origin;
+    in-out property <length> anchor-height;
+    in-out property <bool> on-anchor;
+    public function show(text: string, at: {x: length, y: length}, height: length) {
+        origin = at; anchor-height = height; on-anchor = true; message = text;
+    }
+    public function dismiss() { message = ""; on-anchor = false; }
+}
+
+export component TipSource inherits TouchArea {
+    in property <string> explanation;
+    in property <bool> focused;
+    in property <bool> relevant: true;
+    property <bool> active: relevant && (self.has-hover || focused);
+    // Scrolling can move the anchor before the pointer leaves it.
+    private property <{x: length, y: length}> shown-at;
+    public function show-tip() {
+        shown-at = self.absolute-position;
+        HelpTip.show(explanation, shown-at, self.height);
+    }
+    changed active => {
+        if active { self.show-tip(); } else if HelpTip.origin == shown-at && HelpTip.message == explanation { HelpTip.on-anchor = false; }
+    }
+}
+
+export component HelpButton inherits FocusScope {
+    in property <string> label;
+    in property <string> explanation;
+    accessible-role: button; accessible-label: label; accessible-enabled: root.enabled; accessible-description: explanation;
+    accessible-action-default => { if root.enabled { root.focus(); source.show-tip(); } }
+    width: Theme.help-size; height: Theme.help-size;
+    Rectangle { border-width: root.has-focus ? Theme.unit-1 : 0; border-color: Theme.focus-stroke; border-radius: Theme.radius-4; }
+    Image { source: @image-url("icons/help.svg"); colorize: Theme.ghost-icon; accessible-role: none; }
+    source := TipSource { explanation: root.explanation; focused: root.has-focus; clicked => { root.focus(); self.show-tip(); } }
+}
+
+export component HelpBubble inherits Rectangle {
+    in property <length> screen-width;
+    in property <length> screen-height;
+    width: min(Theme.help-max-width, screen-width, caption.preferred-width + 2 * Theme.space-10);
+    height: caption.preferred-height + 2 * Theme.space-8;
+    x: clamp(HelpTip.origin.x, 0, screen-width - self.width);
+    y: HelpTip.origin.y + HelpTip.anchor-height + self.height > screen-height
+        ? max(0, HelpTip.origin.y - self.height) : HelpTip.origin.y + HelpTip.anchor-height;
+    background: Theme.dialog-surface; border-color: Theme.dialog-border; border-width: Theme.unit-1; border-radius: Theme.radius-6;
+    caption := BodyText {
+        x: Theme.space-10; y: Theme.space-8; width: parent.width - 2 * self.x; height: parent.height - 2 * self.y;
+        text: HelpTip.message; color: Theme.ghost-icon; wrap: word-wrap;
+    }
+    area := TouchArea {}
+    Timer { interval: 120ms; running: !HelpTip.on-anchor && !area.has-hover; triggered => { HelpTip.dismiss(); } }
+}

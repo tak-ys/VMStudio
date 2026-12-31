@@ -1,0 +1,88 @@
+import { RoundedBand } from "rounded-band.slint";
+import { BodyText, LineLabel, MonoValue } from "typography.slint";
+import { VmActions } from "vm-actions.slint";
+import { Theme } from "theme.slint";
+import { TextBox as LineEdit, ReferenceButton, IconButton } from "feedback.slint";
+
+export struct CheckpointRow { id:string, version:string, foreign-root:bool, source:string, name:string, origin:string, condition:string, local-summary:string, suggestion:string, restore:bool, rename:bool, remove:bool }
+
+export component CheckpointItems inherits VerticalLayout {
+    in property <[CheckpointRow]> rows;
+    in property <string> source;
+    in property <string> warning;
+    callback refresh();
+    callback restore(string,string);
+    callback rename(string,string);
+    callback remove(string,string);
+    spacing: 0; alignment: start;
+    if root.source == "": BodyText { text:@tr("UI" => "Checkpoints"); font-weight: 600; }
+    if root.warning != "": HorizontalLayout {
+        spacing: Theme.space-8; cross-axis-alignment: center;
+        BodyText { text: @tr("UI" => "{0} Select Refresh to reload the list.", root.warning); wrap: word-wrap; horizontal-stretch: 1; }
+        ReferenceButton { text: @tr("UI" => "Refresh"); label: @tr("UI" => "Refresh checkpoints"); clicked => { root.refresh(); } }
+    }
+    checkpoint-table := Rectangle {
+        height: content.preferred-height + 2 * self.border-width;
+        border-width: root.source == "" || root.rows.length == 0 ? Theme.unit-0 : Theme.unit-1;
+        border-color: Theme.grid-line; border-radius: Theme.radius-6;
+        content := VerticalLayout {
+            x: parent.border-width; y: parent.border-width; width: parent.width - 2 * parent.border-width;
+            height: self.preferred-height; spacing: 0;
+            for row in root.rows: options := VerticalLayout {
+                vertical-stretch: 0;
+                property <bool> expanded;
+                if root.source == "" || (!row.foreign-root && root.source == row.source): VerticalLayout {
+                    vertical-stretch: 0;
+                    checkpoint-row := Rectangle { height: Theme.checkpoint-row-height;
+                        RoundedBand {
+                            surface-top: checkpoint-table.absolute-position.y + checkpoint-table.border-width;
+                            surface-height: checkpoint-table.height - 2 * checkpoint-table.border-width;
+                            radius: checkpoint-table.border-radius - checkpoint-table.border-width;
+                            fill: Theme.card-surface;
+                        }
+                        RoundedBand {
+                            height: Theme.unit-1; y: parent.height - self.height;
+                            surface-top: checkpoint-table.absolute-position.y + checkpoint-table.border-width;
+                            surface-height: checkpoint-table.height - 2 * checkpoint-table.border-width;
+                            radius: checkpoint-table.border-radius - checkpoint-table.border-width;
+                            fill: Theme.grid-line;
+                        }
+                        HorizontalLayout {
+                            padding-bottom: Theme.unit-1; padding-left: Theme.space-12; padding-right: Theme.space-8; cross-axis-alignment: center; spacing: Theme.space-12;
+                            LineLabel { text: row.name; min-width: Theme.input-min-width; horizontal-stretch: 1; }
+                            summary := Rectangle {
+                                property <string> value: row.version == "" ? row.local-summary : row.local-summary + " · smolvm " + row.version;
+                                min-width: Theme.unit-0; preferred-width: full.preferred-width; max-width: full.preferred-width;
+                                horizontal-stretch: 0; height: Theme.body-line; clip: true;
+                                full := MonoValue {
+                                    visible: parent.width >= self.preferred-width; height: self.preferred-height; y: (parent.height - self.height)/2;
+                                    text: summary.value; foreground: Theme.text-secondary;
+                                }
+                                if !full.visible: BodyText {
+                                    width: parent.width; text: summary.value; overflow: elide; color: Theme.text-secondary;
+                                    font-size: Theme.caption-size; font-family: Theme.mono-family;
+                                }
+                            }
+                            checkpoint-restore := ReferenceButton { accessible-id: "checkpoint-restore:" + row.id; width: checkpoint-table.width < 2 * Theme.menu-width + Theme.control-height ? min(Theme.restore-button-width, self.content-width) : Theme.restore-button-width; text:@tr("UI" => "New VM…"); label: @tr("UI" => "Create a VM from this checkpoint"); enabled:row.restore;
+                                reason: row.foreign-root ? @tr("UI" => "This checkpoint was saved with smolvm {0}. Switch to smolvm {0} to create a VM from it.", row.version) : @tr("UI" => "Select a completed and verified checkpoint.");
+                                clicked=>{root.restore(row.id,row.suggestion);} }
+                            if row.rename || row.remove: IconButton {glyph:Theme.icon-more;label:@tr("UI" => "More actions for {0}", row.name);
+                                clicked=>{options.expanded=!options.expanded;} }
+                        }
+                    }
+                    if root.source == "" || row.condition != "": HorizontalLayout {
+                        padding-left: Theme.space-12; padding-right: Theme.space-12; spacing: Theme.space-12;
+                        if root.source == "": BodyText { text: row.origin; color: Theme.text-secondary; wrap: word-wrap; horizontal-stretch: 1; }
+                        if row.condition != "": BodyText { text: row.condition; color: Theme.text-secondary; }
+                    }
+                    if options.expanded: VerticalLayout {
+                        if row.rename: BodyText { text: @tr("UI" => "New checkpoint name"); }
+                        if row.rename: HorizontalLayout {name:=LineEdit {text:row.name;label:@tr("UI" => "New checkpoint name");}
+                            ReferenceButton{height:Theme.control-height; text:@tr("UI" => "Rename");clicked=>{root.rename(row.id,name.text);}}}
+                        if row.remove: ReferenceButton{destructive:true; height:Theme.control-height; return-focus: "cp:" + row.id; text:@tr("UI" => "Delete checkpoint…");clicked=>{VmActions.focus-target = self.return-focus; root.remove(row.id,row.name);}}
+                    }
+                }
+            }
+        }
+    }
+}

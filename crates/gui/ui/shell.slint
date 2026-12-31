@@ -1,0 +1,705 @@
+import { PickerButton, PickerList } from "picker.slint";
+import { HelpButton, HelpBubble, HelpTip, TipSource } from "help.slint";
+import { BodyText, LineLabel, MonoFonts, FontRun } from "typography.slint";
+import { ConfirmationOverlay, ConfirmHelp } from "confirmation-overlay.slint";
+import { VmActions, HostRow, ServiceRow } from "vm-actions.slint";
+import { DestinationEditor } from "destinations.slint";
+export { VmActions, HostRow, ServiceRow, MonoFonts, FontRun, HelpTip }
+export { Messages } from "messages.slint";
+import { Theme } from "theme.slint";
+import { ListView, ScrollView, Palette } from "std-widgets.slint";
+
+import { TextBox as LineEdit, ReferenceButton, DetailPane, SuccessBar, InfoBar, NetworkSwitch, BannerAction, IconButton, NavigationItem, FlatButton } from "feedback.slint";
+import { CheckpointRow, CheckpointItems } from "checkpoints.slint";
+export { CheckpointRow, BannerAction }
+import { Draft, RowInfo, StatusTone, TemplateRow } from "models.slint";
+export { RowInfo, StatusTone, TemplateRow, DetailTab }
+import { VmRow } from "vm-row.slint";
+import { EventView, EventRow } from "events.slint";
+export { EventView, EventRow }
+import { PageScroll } from "page-scroll.slint";
+import { VmDetails, DetailTab } from "vm-details.slint";
+import { SettingsPage, TemplateWarning } from "settings-page.slint";
+
+export { Draft }
+component KeyCap inherits Rectangle {
+    in property <string> text;
+    width: value.preferred-width + 2 * (Theme.space-4 + Theme.unit-1); height: Theme.space-16;
+    border-color: Theme.dialog-border; border-width: Theme.unit-1; border-radius: Theme.radius-3;
+    value := BodyText { x: Theme.space-4 + Theme.unit-1; width: parent.width - self.x;
+        text: root.text; font-family: Theme.mono-family; font-size: Theme.caption-size;
+        color: Theme.text-secondary; vertical-alignment: center; }
+}
+component DraftInput inherits LineEdit {
+    in property <string> field-value;
+    text: field-value;
+    changed field-value => { if self.text != self.field-value { self.text = self.field-value; } }
+}
+export struct Issues { name: string, image: string, cpu: string, memory: string, network: string, storage: string, overlay: string }
+export struct EditedFields { name: bool, image: bool, cpu: bool, memory: bool, network: bool, storage: bool, overlay: bool }
+component RangeHint inherits BodyText {
+    width: Theme.range-column; font-size: Theme.caption-size;
+    color: Theme.text-secondary; horizontal-stretch: 0;
+}
+component FormRow inherits Rectangle {
+    in property <string> label;
+    in property <string> issue;
+    in property <color> issue-color: Theme.destructive-text;
+    in property <length> extra-height;
+    in property <bool> center-label;
+    out property <length> field-width: root.width / 2 - 2 * Theme.space-12;
+    in property <string> note;
+    private property <length> note-height: note == "" ? 0 : note-label.preferred-height + Theme.space-6;
+    in property <bool> last;
+    in property <string> help-text;
+    height: Theme.form-row-height + root.extra-height + root.note-height + (root.issue == "" ? 0 : error-label.preferred-height + Theme.space-6);
+    HorizontalLayout {
+        x: Theme.space-12; y: Theme.space-6; width: parent.width / 2 - 2 * self.x;
+        height: root.center-label ? Theme.control-height + root.extra-height :
+            root.extra-height > 0 || root.note != "" || root.issue != "" ? Theme.body-line : Theme.control-height;
+        alignment: start; spacing: Theme.space-6; cross-axis-alignment: center;
+        BodyText { text: root.label; color: Theme.text-secondary; }
+        if root.help-text != "": HelpButton { label: @tr("UI" => "About {0}", root.label); explanation: root.help-text; }
+    }
+    HorizontalLayout {
+        x: parent.width / 2 + Theme.space-12; width: root.field-width;
+        y: Theme.space-6; height: Theme.control-height + root.extra-height; spacing: Theme.space-6; cross-axis-alignment: center;
+        @children
+    }
+    note-label := BodyText {
+        x: parent.width / 2 + Theme.space-12; width: root.field-width;
+        y: Theme.form-row-height + root.extra-height; height: self.preferred-height;
+        visible: root.note != ""; text: root.note; wrap: word-wrap; color: Theme.text-secondary; font-size: Theme.caption-size;
+    }
+    error-label := BodyText {
+        x: parent.width / 2 + Theme.space-12; width: root.field-width;
+        y: Theme.form-row-height + root.extra-height + root.note-height; text: root.issue; wrap: word-wrap;
+        font-size: Theme.caption-size; color: root.issue-color; visible: root.issue != "";
+    }
+    if !last: Rectangle { y: parent.height - self.height; height: Theme.unit-1; background: Theme.grid-line; }
+}
+enum TemplateAction { closed, menu }
+export enum ListReadiness { loading, ready, failed }
+export enum Page { detail, create-blank, create-from, all-checkpoints, settings }
+export component Shell inherits Window {
+    init => { Palette.color-scheme = ColorScheme.dark; }
+    in-out property <Page> page: Page.detail;
+    in property <string> cpu-range;
+    in property <string> memory-range;
+    in-out property <string> success-message <=> VmActions.success-message;
+    private property <string> success-owner;
+    private property <Page> success-page;
+    private property <bool> failure-visible: !root.journal-unreadable && root.failure-heading != "" && !root.failure-hidden;
+    private property <bool> create-alert: !root.failure-visible && !root.journal-unreadable && (root.editing || root.page == Page.create-from) && root.create-error != "";
+    private property <bool> log-alert: !root.failure-visible && !root.journal-unreadable && !root.create-alert && root.log-warning != "";
+    private property <bool> alert-visible: root.failure-visible || root.journal-unreadable || root.create-alert || root.log-alert || root.message != "";
+    changed alert-visible => { if alert-visible { VmActions.user-action(); } }
+    changed page => { naming-template = false; HelpTip.dismiss(); if page != success-page { VmActions.user-action(); } }
+    private property <bool> can-save-notice;
+    private property <Draft> template-save-draft;
+    private property <bool> naming-template;
+    in-out property <string> template-save-error;
+    function name-template(d: Draft) {
+        VmActions.user-action(); template-action = TemplateAction.closed;
+        template-save-draft = d; template-save-error = ""; naming-template = true;
+    }
+    public function show-created(message: string) {
+        show-success(message); can-save-notice = !alert-visible;
+    }
+    callback restart-notice-timer();
+    in-out property <bool> notice-expired;
+    public function show-success(message: string) {
+        if !alert-visible {
+            success-page = page; success-owner = vm-name;
+            can-save-notice = false; notice-expired = false; success-message = message; restart-notice-timer();
+        }
+    }
+    callback suggest-vm-name() -> string;
+    callback submit-from(string, string);
+    private property <Draft> initial-draft;
+    private property <string> checkpoint-id;
+    private property <string> original-from-name;
+    in-out property <string> from-name;
+    public function open-from(id: string, name: string) {
+        if !VmActions.supports-checkpoints { return; }
+        back = page; checkpoint-id = id; original-from-name = name; from-name = name; create-error = "";
+        success-message = ""; page = Page.create-from;
+    }
+    private property <Page> back: Page.detail;
+    in-out property <string> settings-path;
+    in property <string> active-version;
+    in property <bool> other-roots;
+    in property <[TemplateRow]> executables;
+    pure callback selected-executable(string,[TemplateRow]) -> string;
+    pure callback executable-available(string,[TemplateRow]) -> bool;
+    in-out property <bool> probing-executable;
+    callback forget-executable(string);
+    in-out property <int> template-selection: -1;
+    callback apply-settings(string);
+    callback rename-template(int, string);
+    callback ask-delete-template(int);
+    callback read-settings() -> string;
+    public function use-legacy-icons() { Theme.icon-family = Theme.legacy-icon-family; }
+    in property <bool> simulation;
+    title: simulation ? @tr("UI" => "VMStudio (simulation)") : "VMStudio";
+    preferred-width: Theme.shell-width; preferred-height: Theme.shell-height;
+    min-width: Theme.shell-min-width; min-height: Theme.shell-min-height;
+    background: Theme.navigation-surface; default-font-family: Theme.text-family; default-font-size: Theme.body-size;
+    in property <[RowInfo]> info;
+    in-out property <int> selected;
+    private property <RowInfo> current: info[selected];
+    out property <string> vm-name: current.name;
+    in-out property <DetailTab> detail-tab: DetailTab.overview;
+    in-out property <string> checkpoint-draft;
+    changed detail-tab => {
+        HelpTip.dismiss();
+        if detail-tab == DetailTab.checkpoints && checkpoint-draft == "" { checkpoint-draft = VmActions.suggest-checkpoint-name(); }
+    }
+    changed vm-name => { HelpTip.dismiss(); if vm-name != success-owner { VmActions.user-action(); } detail-tab = DetailTab.overview; checkpoint-draft = ""; }
+    out property <string> event-target: page == Page.detail && detail-tab == DetailTab.overview
+        && VmActions.supports-network-change && current.network-snapshot != "" ? vm-name : "";
+    callback request-events(bool);
+    changed event-target => { root.request-events(false); }
+    out property <string> usage-target: page == Page.detail && !modal-open && !root.minimized && current.running && current.stop ? vm-name : "";
+    in property <string> usage-text;
+    in property <string> usage-description;
+    callback poll-usage();
+    callback reset-usage();
+    changed usage-target => { root.reset-usage(); }
+    Timer { interval: 2s; running: root.usage-target != ""; triggered => { root.poll-usage(); } }
+    in property <[CheckpointRow]> checkpoints;
+    in property <string> checkpoint-warning;
+    out property <bool> all-checkpoints: page == Page.all-checkpoints;
+
+    out property <bool> can-release: current.uncertain;
+    in property <ListReadiness> list-readiness;
+    out property <bool> can-create: list-readiness == ListReadiness.ready && !journal-unreadable;
+    private property <string> create-unavailable: journal-unreadable ? @tr("UI" => "Check the operation journal warning.")
+        : list-readiness == ListReadiness.loading ? @tr("UI" => "Wait for the VM list to load.")
+        : banner-action == BannerAction.settings ? @tr("UI" => "Select a supported smolvm.exe in Settings.")
+        : list-readiness == ListReadiness.failed ? @tr("UI" => "Try refreshing the list.") : "";
+    in property <bool> can-reset;
+    in property <bool> journal-unreadable;
+    callback open-journal-folder();
+    callback browse-cli();
+    in-out property <bool> modal-open;
+    in property <string> confirm-title;
+    in property <string> confirm-target;
+    in property <[string]> confirm-paragraphs;
+    in property <string> confirm-action;
+    in property <bool> confirm-danger;
+    in property <bool> confirm-grow;
+    in-out property <string> new-storage;
+    in-out property <string> new-overlay;
+    in property <RowInfo> grow-source;
+    pure callback growth-issue(string, string, string, string) -> string;
+    callback ask-grow(string);
+    in property <bool> confirm-branch;
+    in property <ConfirmHelp> confirm-help;
+    in-out property <string> branch-name;
+    pure callback name-issue(string, [RowInfo]) -> string;
+    public pure function child-available(name: string) -> bool { return root.name-issue(name, root.info) == ""; }
+    callback answer-confirm(bool);
+    callback validate-confirm();
+    callback remove-template(string);
+    in-out property <string> message;
+    function clear-message() { root.message = ""; }
+    in property <string> log-warning;
+    in property <string> failure-detail;
+    in property <BannerAction> banner-action;
+    in property <string> failure-heading;
+    in property <string> failure-description;
+    in-out property <bool> failure-hidden;
+    callback dismiss-warning();
+    in property <string> pending-reason;
+    in-out property <int> menu-index: -1;
+    private property <length> menu-y;
+    private property <length> menu-x;
+    out property <string> menu-name: target.name;
+    private property <RowInfo> target: info[menu-index];
+    private property <bool> interactive: !modal-open && !confirming && menu-index < 0;
+    private property <string> interaction-reason: modal-open || confirming ? @tr("UI" => "Close the confirmation first.")
+        : menu-index >= 0 ? @tr("UI" => "Close the menu first.") : pending ? @tr("UI" => "Wait for the VM to finish creating.") : "";
+    changed interaction-reason => { VmActions.interaction-reason = interaction-reason; }
+    private property <bool> draft-editable: interactive && !pending;
+
+    callback ask-branch(string);
+
+    callback ask-delete(string);
+    in property <string> default-storage;
+    in property <string> default-overlay;
+    pure callback space-warning(string, string) -> string;
+    private property <Draft> defaults: {name: "", image: "", cpu: "1", memory: "1024", network: false, destinations: "", storage: default-storage, overlay: default-overlay};
+    in-out property <EditedFields> edited-fields;
+    in-out property <Draft> draft: defaults;
+    out property <bool> editing: page == Page.create-blank; in-out property <bool> pending;
+    in-out property <string> create-error;
+    private property <bool> confirming; private property <string> destination;
+    private property <Issues> issues: validate(draft, info);
+    pure callback needs-agent-memory-note(string, string) -> bool;
+    out property <string> memory-note: needs-agent-memory-note(draft.destinations, draft.memory)
+        ? @tr("UI" => "Claude Code’s documentation says it needs at least 4 GB of memory.") : "";
+    out property <bool> can-submit-create: can-create && draft-editable && (!custom-image || draft.image != "")
+        && issues == {name:"", image:"", cpu:"", memory:"", network:"", storage:"", overlay:""};
+    pure callback validate(Draft, [RowInfo]) -> Issues;
+    callback submit-create(Draft);
+    in property <[TemplateRow]> templates;
+    in property <string> template-message;
+    in property <bool> templates-unreadable;
+    private property <TemplateAction> template-action;
+    in-out property <bool> picker-open;
+    private property <bool> image-list;
+    in-out property <bool> custom-image;
+    in property <[TemplateRow]> image-choices;
+    in property <int> image-history-count;
+    callback forget-image(string);
+    pure callback image-preset(string, [TemplateRow]) -> int;
+    private property <int> preset: image-preset(draft.image, image-choices);
+    private property <int> current-image: custom-image ? image-choices.length - 1 : preset;
+    pure callback normalize-image(string) -> string;
+    function choose-image(i: int) {
+        picker-open = false; picker-focus += 1;
+        custom-image = i == image-choices.length - 1; edited-fields.image = false;
+        if !custom-image { draft.image = i < 0 ? "" : image-choices[i].value; }
+    }
+    changed editing => { picker-open = false; replace-template = -2; template-action = TemplateAction.closed; }
+    callback apply-template(int);
+    callback save-template(string, Draft) -> bool;
+    private property <int> chosen-template: -1;
+    private property <int> replace-template: -2;
+    private property <Draft> applied-draft;
+    private property <{x:length,y:length,width:length}> picker-anchor;
+    private property <int> picker-focus;
+    function use-template(i: int) {
+        if i < 0 { let name = draft.name; draft = defaults; draft.name = name; }
+        else { apply-template(i); }
+        custom-image = draft.image != "" && preset < 0; chosen-template = i; applied-draft = draft; replace-template = -2;
+    }
+    function choose-template(i: int) {
+        picker-open = false; picker-focus += 1;
+        if draft != applied-draft { replace-template = i; } else { use-template(i); }
+    }
+    function navigate(name: string) {
+        if name == "@checkpoints" { if VmActions.supports-checkpoints { page = Page.all-checkpoints; } }
+        else if name == "@settings" {
+            settings-path = read-settings(); template-selection = -1; page = Page.settings;
+        }
+        else if name == "@machines" { page = Page.detail; }
+        else if name == "" { if !editing { back = page; } draft = defaults; draft.name = suggest-vm-name(); initial-draft = draft; custom-image = false; applied-draft = draft; chosen-template = -1; replace-template = -2; edited-fields = {}; picker-open = false; template-action = TemplateAction.closed; page = Page.create-blank; }
+        else { page = Page.detail; for-selection(name); }
+        create-error = ""; confirming = false;
+    }
+    callback for-selection(string);
+    function request-navigation(name: string) {
+        VmActions.user-action();
+        if pending || confirming || modal-open { return; }
+        if (editing && draft != initial-draft) || (page == Page.create-from && from-name != original-from-name) { destination = name; confirming = true; }
+        else { navigate(name); }
+    }
+    public function reset-version-ui() {
+        confirming = false; picker-open = false; template-action = TemplateAction.closed;
+        draft = defaults; create-error = "";
+    }
+    public function configure() { root.request-navigation("@settings"); }
+    callback ask-reset();
+    callback refresh();
+    public function focus-list() { keys.focus(); }
+    function select-row(i: int) {
+        VmActions.user-action();
+        if root.interactive && i >= 0 && i < info.length { if editing || page == Page.create-from { request-navigation(info[i].name); } else { page = Page.detail; selected = i; list.ensure-row-visible(i, ScrollBehavior.instant); } }
+        if !editing { keys.focus(); }
+    }
+    private property <int> header-menu-request;
+    function open-menu(i: int, pos: length, x-pos: length) { if root.interactive { menu-index = i; menu-y = pos; menu-x = x-pos; menu-focus.focus(); } }
+    forward-focus: keys;
+    keys := FocusScope {
+        capture-key-pressed(e) => {
+            if e.text == Key.Escape && HelpTip.message != "" { HelpTip.dismiss(); return accept; }
+            if e.text != Key.Tab && e.text != Key.Backtab && e.text != Key.Shift { VmActions.user-action(); }
+            reject
+        }
+        enabled: !root.modal-open;
+        key-pressed(e) => {
+            if root.modal-open { return accept; }
+            if root.menu-index >= 0 {
+                if e.text == Key.Escape { root.menu-index = -1; root.focus-list(); return accept; }
+                return reject;
+            }
+            if root.page == Page.settings || root.page == Page.create-from { return reject; }
+            if root.editing {
+                if e.modifiers.control && e.text.to-lowercase() == "n" { root.request-navigation(""); return accept; }
+                return reject;
+            }
+            if e.text == Key.UpArrow { root.select-row(max(0, root.selected - 1)); return accept; }
+            if e.text == Key.DownArrow { root.select-row(min(root.info.length - 1, root.selected + 1)); return accept; }
+            if e.text == Key.Delete && root.page == Page.detail && root.vm-name != "" && root.interactive { root.header-menu-request += 1; return accept; }
+            if e.modifiers.alt && e.text.to-lowercase() == "s" && root.current.start { VmActions.start-vm(root.vm-name); return accept; }
+            if e.modifiers.alt && e.text.to-lowercase() == "t" && root.current.stop { VmActions.stop-vm(root.vm-name); return accept; }
+            if root.can-create && e.modifiers.control && e.text.to-lowercase() == "n" { root.request-navigation(""); return accept; }
+            if e.text == Key.F5 { root.refresh(); return accept; }
+            reject
+        }
+        VerticalLayout {
+            spacing: Theme.unit-0;
+            HorizontalLayout {
+                spacing: Theme.unit-0;
+                rail := Rectangle {
+                    width: Theme.rail-width; background: Theme.rail-surface;
+                    Rectangle { x: parent.width - self.width; width: Theme.unit-1; background: Theme.border-subtle; }
+                    VerticalLayout {
+                        padding-top: Theme.space-8; padding-bottom: Theme.space-8; padding-left: Theme.space-6; padding-right: Theme.space-6 + Theme.unit-1; spacing: Theme.space-4;
+                        nav-machines := NavigationItem { accessible-id: "nav-machines"; label: @tr("UI" => "Virtual machines"); glyph: Theme.icon-machines; selected: root.page == Page.detail || root.editing;
+                            enabled: root.interactive;
+                            activate => { root.request-navigation("@machines"); } }
+                        nav-checkpoints := NavigationItem { accessible-id: "nav-checkpoints"; visible: VmActions.supports-checkpoints; label: @tr("UI" => "Checkpoints"); glyph: Theme.icon-history; selected: root.all-checkpoints;
+                            enabled: root.interactive; activate => { root.request-navigation("@checkpoints"); } }
+                        Rectangle { vertical-stretch: 1; }
+                        nav-settings := NavigationItem { accessible-id: "nav-settings"; label: @tr("UI" => "Settings"); glyph: Theme.icon-settings; selected: root.page == Page.settings; enabled: root.interactive; activate => { root.configure(); } }
+                    }
+                }
+                inventory := Rectangle {
+                    width: Theme.nav-width; background: Theme.navigation-surface;
+                    Rectangle { x: parent.width - self.width; width: Theme.unit-1; background: Theme.border-subtle; }
+                    VerticalLayout {
+                        x: 0; width: parent.width - Theme.unit-1; spacing: 0;
+                        inventory-header := Rectangle {
+                            height: Theme.list-header-height + Theme.unit-1;
+                            Rectangle { y: parent.height - self.height; height: Theme.unit-1; background: Theme.border-subtle; }
+                            HorizontalLayout { y: 0;
+                                padding-left: Theme.space-12; padding-right: Theme.space-8; height: Theme.list-header-height;
+                                spacing: Theme.space-4; cross-axis-alignment: center;
+                                LineLabel { text: @tr("UI" => "Virtual machines"); font-weight: 600; horizontal-stretch: 1; }
+                                inventory-create := IconButton { accessible-id: "inventory-create"; glyph: Theme.icon-add; label: @tr("UI" => "Create"); reason: root.can-create ? "" : root.create-unavailable; muted: !root.can-create; enabled: root.can-create && root.interactive; clicked => { root.request-navigation(""); } }
+                                inventory-refresh := IconButton { accessible-id: "inventory-refresh"; enabled: root.interactive; glyph: Theme.icon-refresh; label: @tr("UI" => "Refresh"); clicked => { root.refresh(); } }
+                            }
+                        }
+                        inventory-body := VerticalLayout {
+                            spacing: 0;
+                            if root.info.length == 0 && (root.list-readiness == ListReadiness.loading || root.journal-unreadable): VerticalLayout {
+                                alignment: start; padding-left: Theme.space-16; padding-right: Theme.space-16; padding-top: Theme.space-16;
+                                BodyText { text: root.journal-unreadable ? @tr("UI" => "The VM list is unavailable because the operation journal couldn't be read.") : @tr("UI" => "Loading VMs…"); wrap: word-wrap; color: Theme.text-secondary; }
+                            }
+                            if root.info.length == 0 && root.can-create: Rectangle {
+                                height: empty-inventory.preferred-height;
+                                empty-inventory := VerticalLayout {
+                                    x: Theme.space-4; width: parent.width - 2 * self.x;
+                                    padding-left: Theme.space-12; padding-right: Theme.space-12; padding-top: Theme.space-16; padding-bottom: Theme.space-16; spacing: Theme.space-10; vertical-stretch: 0;
+                                    BodyText { height: Theme.body-line; text: @tr("UI" => "No VMs yet."); color: Theme.text-secondary; }
+                                    HorizontalLayout { alignment: start; ReferenceButton { text: @tr("UI" => "New VM"); primary: true;
+                                        enabled: root.interactive; clicked => { root.request-navigation(""); } } }
+                                }
+                            }
+                            list := ListView {
+                                accessible-label: @tr("UI" => "VM list"); accessible-item-count: root.info.length;
+                                for row-data[i] in root.info: Rectangle {
+                                  height: Theme.vm-row-height + Theme.unit-1;
+                                  VmRow { x: Theme.space-4; width: parent.width - 2 * Theme.space-4; y: 0;
+                                    vm: row-data; index: i; interactive: root.interactive;
+                                    chosen: root.editing ? root.pending && row-data.name == root.draft.name : root.selected == i;
+                                    select-row => { root.select-row(i); }
+                                  }
+                                }
+                            }
+                        }
+                    }
+                }
+                detail-column := Rectangle { background: Theme.pane-surface;
+                VerticalLayout {
+                    spacing: Theme.unit-0;
+                    if root.alert-visible: VerticalLayout {
+                        padding-left: Theme.space-16; padding-right: Theme.space-16; padding-top: Theme.space-12; vertical-stretch: 0;
+                        InfoBar {
+                            warning: root.log-alert;
+                            closeable: !root.journal-unreadable; stacked: root.journal-unreadable;
+                            if root.journal-unreadable: ReferenceButton { text: @tr("UI" => "Open folder"); enabled: root.interactive; clicked => { root.open-journal-folder(); } }
+                            heading: root.failure-visible ? root.failure-heading : root.journal-unreadable ? @tr("UI" => "Couldn't read the operation journal") : root.create-alert ? @tr("UI" => "Couldn't create the VM") : root.log-alert ? @tr("UI" => "Activity log warning") : @tr("UI" => "Operation notice");
+                            description: root.failure-visible ? root.failure-description : root.journal-unreadable ? root.message : root.create-alert ? root.create-error : root.log-alert ? root.log-warning : root.message;
+                            interactive: root.interactive;
+                            action: root.failure-visible ? root.banner-action : root.journal-unreadable && root.can-reset ? BannerAction.reset : root.create-alert ? BannerAction.refresh : BannerAction.dismiss;
+                            retry => {
+                                if self.action == BannerAction.settings { root.configure(); }
+                                else if self.action == BannerAction.reset { VmActions.focus-target = "reset"; root.ask-reset(); }
+                                else { if root.create-alert { root.create-error = ""; } root.refresh(); }
+                            }
+                            detail-text: root.failure-visible ? root.failure-detail : root.journal-unreadable ? "%LOCALAPPDATA%\\VMStudio\\journal.jsonl" : "";
+                            dismiss => { if root.log-alert { root.dismiss-warning(); } else if root.failure-visible { root.failure-hidden = true; } else if root.create-alert { root.create-error = ""; } else { root.clear-message(); } }
+
+                        }
+                    }
+                    if root.success-message != "" && !root.alert-visible: SuccessBar {
+                        message: root.success-message; save-offered: root.can-save-notice; expired: root.notice-expired;
+                        save => { root.name-template(root.draft); }
+                        dismiss => { VmActions.user-action(); }
+                    }
+                    if root.naming-template: VerticalLayout {
+                        padding-left: Theme.space-16; padding-right: Theme.space-16; spacing: Theme.space-4; vertical-stretch: 0;
+                        BodyText { text: @tr("UI" => "Template name"); }
+                        HorizontalLayout { spacing: Theme.space-8;
+                            template-name := LineEdit { accessible-id: "template-name"; init => { self.focus(); } label: @tr("UI" => "Template name"); }
+                            ReferenceButton { text: @tr("UI" => "Cancel"); label: @tr("UI" => "Cancel saving the template"); clicked => { root.naming-template = false; } }
+                            template-save := ReferenceButton { accessible-id: "template-save"; primary: true; text: @tr("UI" => "Save"); label: @tr("UI" => "Save template"); clicked => {
+                                if root.save-template(template-name.text, root.template-save-draft) { root.naming-template = false; }
+                            } }
+                        }
+                        if root.template-save-error != "": BodyText { text: root.template-save-error; color: Theme.destructive-text; }
+                    }
+                    if root.pending && (root.editing || root.page == Page.create-from) && root.pending-reason != "": HorizontalLayout {
+                        padding-left: Theme.space-16; padding-right: Theme.space-16; padding-top: Theme.space-12; vertical-stretch: 0;
+                        BodyText { text: root.pending-reason; color: Theme.status-unknown; wrap: word-wrap; }
+                    }
+                    DetailPane {
+                        min-width: Theme.content-min-width;
+                        if root.page == Page.detail && root.info.length == 0 && root.can-create: empty-detail := VerticalLayout {
+                            spacing: Theme.space-10; alignment: center;
+                            HorizontalLayout { alignment: center;
+                                BodyText { text: @tr("UI" => "Create your first VM"); height: Theme.dialog-heading-line; font-weight: 600; font-size: Theme.space-16; }
+                            }
+                            HorizontalLayout { alignment: center; padding-left: Theme.space-16; padding-right: Theme.space-16;
+                                BodyText { horizontal-alignment: center; text: root.other-roots ? @tr("UI" => "There are no VMs for this version yet. To see VMs from another version, switch to that version.") : @tr("UI" => "Choose a name, CPU count, and memory size to get started."); wrap: word-wrap; color: Theme.text-secondary; }
+                            }
+                            HorizontalLayout { alignment: center; height: Theme.body-line;
+                                empty-shortcut := HorizontalLayout { width: Theme.empty-shortcut-width; alignment: start; spacing: 0; cross-axis-alignment: center;
+                                    Rectangle { width: Theme.ctrl-key-width; height: Theme.body-line; KeyCap { width: parent.width; y: Theme.unit-2; text: "Ctrl"; } }
+                                    BodyText { width: Theme.shortcut-plus-width; text: " + "; color: Theme.text-secondary; }
+                                    Rectangle { width: Theme.n-key-width; height: Theme.body-line; KeyCap { width: parent.width; y: Theme.unit-2; text: "N"; } }
+                                    BodyText { text: @tr("UI" => " also creates a VM"); color: Theme.text-secondary; }
+                                }
+                            }
+                        }
+                        if root.editing && !root.confirming: VerticalLayout {
+                            padding: Theme.space-16; spacing: Theme.space-10;
+                            HorizontalLayout {
+                                height: Theme.control-height; spacing: Theme.space-10; cross-axis-alignment: center;
+                                create-heading := BodyText { text: @tr("UI" => "New VM"); font-size: Theme.heading-size; font-weight: 600; horizontal-stretch: 0; }
+                                if root.templates.length > 0: PickerButton {
+                                    max-caption-width: max(Theme.control-height, root.width - Theme.rail-width - Theme.nav-width - 2 * Theme.space-16 - create-heading.preferred-width - create-cancel.content-width - create-submit.content-width - Theme.control-height - 5 * Theme.space-10);
+                                    label: @tr("UI" => "Templates"); placeholder: self.max-caption-width < Theme.menu-width ? @tr("UI" => "Template") : @tr("UI" => "Choose a template");
+                                    hint: self.value == "" ? @tr("UI" => "Choose a template") : self.value;
+                                    property <int> focus-request: root.picker-focus;
+                                    changed focus-request => { if !root.image-list { self.focus(); } }
+                                    value: root.chosen-template >= 0 ? root.templates[root.chosen-template].label : "";
+                                    expanded: !root.image-list && root.picker-open; enabled: root.draft-editable;
+                                    open(x,y,w) => { root.image-list = false; root.template-action = TemplateAction.closed; root.picker-anchor = {x:x,y:y,width:w}; root.picker-open = true; }
+                                }
+                                Rectangle { horizontal-stretch: 1; }
+                                create-cancel := ReferenceButton { accessible-id: "create-cancel"; text: @tr("UI" => "Cancel"); enabled: root.draft-editable; clicked => { root.page = root.back; root.focus-list(); } }
+                                create-submit := ReferenceButton { accessible-id: "create-submit"; text: root.pending ? @tr("UI" => "Creating…") : @tr("UI" => "Create"); label: @tr("UI" => "Create VM with these settings"); primary: true;
+                                    reason: !root.can-create ? root.create-unavailable : root.issues.name != "" ? root.issues.name
+                                        : root.issues.image != "" ? root.issues.image : root.custom-image && root.draft.image == "" ? @tr("UI" => "Enter an image name.")
+                                        : root.issues.cpu != "" ? @tr("UI" => "CPU: {0}", root.issues.cpu) : root.issues.memory != "" ? @tr("UI" => "Memory: {0}", root.issues.memory) : root.issues.storage != "" ? root.issues.storage : root.issues.overlay != "" ? root.issues.overlay : root.issues.network;
+                                    enabled: root.can-submit-create;
+                                    clicked => { root.submit-create(root.draft); } }
+                                create-more := IconButton { accessible-id: "create-more"; glyph: Theme.icon-more; label: @tr("UI" => "More creation options"); enabled: root.draft-editable;
+                                    clicked => {
+                                        root.picker-open = false;
+                                        root.template-action = root.template-action == TemplateAction.closed ? TemplateAction.menu : TemplateAction.closed;
+                                    }
+                                }
+                            }
+                            PageScroll {
+                                VerticalLayout { alignment: start; spacing: Theme.space-8;
+                                    if root.template-action == TemplateAction.menu: VerticalLayout {
+                                        alignment: start; spacing: Theme.space-4;
+                                        create-save-template := FlatButton { accessible-id: "create-save-template"; text: @tr("UI" => "Save as template…"); enabled: root.draft-editable;
+                                            clicked => { root.name-template(root.draft); } }
+                                    }
+                                    if root.replace-template >= -1: InfoBar {
+                                        warning: true; closeable: false; stacked: true; interactive: root.draft-editable;
+                                        heading: root.replace-template >= 0 ? @tr("UI" => "Replace your changes with {0}?", root.templates[root.replace-template].label) : @tr("UI" => "Replace your changes with the defaults?");
+                                        ReferenceButton { text: @tr("UI" => "Keep current values"); enabled: root.draft-editable; clicked => { root.replace-template = -2; } }
+                                        ReferenceButton { text: @tr("UI" => "Replace"); enabled: root.draft-editable; clicked => { root.use-template(root.replace-template); } }
+                                    }
+                                    if root.templates-unreadable: TemplateWarning { simulation: root.simulation; interactive: root.interactive; }
+                                    if !root.templates-unreadable && root.template-message != "": BodyText { text: root.template-message; wrap: word-wrap; }
+                                    Rectangle {
+                                        height: form.preferred-height;
+                                        border-width: Theme.unit-1; border-color: Theme.grid-line; border-radius: Theme.radius-6;
+                                        background: Theme.card-surface;
+                                        form := VerticalLayout { padding: Theme.unit-1; spacing: 0;
+                                            FormRow { label: @tr("UI" => "Name"); issue: root.edited-fields.name && !root.pending ? root.issues.name : "";
+                                                create-name := DraftInput { accessible-id: "create-name"; init => { self.focus(); } label: @tr("UI" => "VM name"); enabled: root.draft-editable && !root.picker-open; field-value: root.draft.name;
+                                                    edited(v) => { root.edited-fields.name = true; root.draft.name = v; } } }
+                                            FormRow { label: @tr("UI" => "Image"); help-text: @tr("UI" => "Choose the operating system image for this VM. Leave the field empty to use the built-in image.");
+                                                extra-height: root.custom-image ? Theme.control-height + Theme.space-6 : 0;
+                                                note: root.custom-image || root.draft.image != "" ? @tr("UI" => "The image is downloaded on first start, even when network access is off.") : "";
+                                                issue: !root.edited-fields.image ? "" : root.custom-image && root.draft.image == "" ? @tr("UI" => "Enter an image name.") : root.issues.image;
+                                                VerticalLayout { spacing: Theme.space-6;
+                                                    HorizontalLayout { height: Theme.control-height; alignment: start;
+                                                        create-image := PickerButton { label: @tr("UI" => "Image"); value: root.current-image >= 0 ? root.image-choices[root.current-image].label
+                                                                : root.draft.image != "" ? root.draft.image : @tr("UI" => "Built-in image");
+                                                            hint: root.preset >= 0 && !root.custom-image ? root.draft.image : self.value;
+                                                            property <int> focus-request: root.picker-focus;
+                                                            changed focus-request => { if root.image-list { self.focus(); } }
+                                                            expanded: root.image-list && root.picker-open; enabled: root.draft-editable;
+                                                            open(x,y,w) => { root.image-list = true; root.template-action = TemplateAction.closed; root.picker-anchor = {x:x,y:y,width:w}; root.picker-open = true; }
+                                                        }
+                                                    }
+                                                    if root.custom-image: HorizontalLayout { height: Theme.control-height; spacing: Theme.space-6;
+                                                        DraftInput { label: @tr("UI" => "Registry image"); placeholder-text: @tr("UI" => "Example: alpine:3.20"); enabled: root.draft-editable && !root.picker-open; field-value: root.draft.image;
+                                                            edited(v) => { root.edited-fields.image = true; let name = root.normalize-image(v); self.text = name; root.draft.image = name; } }
+                                                        ReferenceButton { text: @tr("UI" => "Docker Hub"); label: @tr("UI" => "Search Docker Hub"); enabled: root.draft-editable; clicked => {
+                                                            if !Platform.open-url("https://hub.docker.com/search") { root.message = @tr("UI" => "Couldn't open the browser."); }
+                                                        } }
+                                                    }
+                                                }
+                                            }
+                                            FormRow { label: "CPU"; issue: root.edited-fields.cpu ? root.issues.cpu : "";
+                                                DraftInput { label: "CPU"; enabled: root.draft-editable && !root.picker-open; field-value: root.draft.cpu;
+                                                    edited(v) => { root.edited-fields.cpu = true; root.draft.cpu = v; } }
+                                                RangeHint { text: root.cpu-range; } }
+                                            FormRow { label: @tr("UI" => "Memory"); note: root.memory-note; issue: root.edited-fields.memory ? root.issues.memory : "";
+                                                DraftInput { label: @tr("UI" => "Memory"); enabled: root.draft-editable && !root.picker-open; field-value: root.draft.memory;
+                                                    edited(v) => { root.edited-fields.memory = true; root.draft.memory = v; } }
+                                                RangeHint { text: root.memory-range; } }
+                                            if VmActions.supports-disks: FormRow { label: @tr("UI" => "Data disk"); help-text: @tr("UI" => "The maximum space for working data. Only written data uses host storage. You can increase this limit later."); issue: root.edited-fields.storage ? root.issues.storage : "";
+                                                DraftInput { label: @tr("UI" => "Data disk (GiB)"); enabled: root.draft-editable && !root.picker-open; field-value: root.draft.storage;
+                                                    edited(v) => { root.edited-fields.storage = true; root.draft.storage = v; } }
+                                                RangeHint { text: @tr("UI" => "1–32 GiB"); } }
+                                            if VmActions.supports-disks: FormRow { label: @tr("UI" => "System disk"); help-text: @tr("UI" => "The maximum space for installed software and system changes. Only written data uses host storage. You can increase this limit later.");
+                                                issue: self.invalid ? root.issues.overlay : root.space-warning(root.draft.storage, root.draft.overlay);
+                                                private property <bool> invalid: root.edited-fields.overlay && root.issues.overlay != "";
+                                                issue-color: self.invalid ? Theme.destructive-text : Theme.warning-icon;
+                                                DraftInput { label: @tr("UI" => "System disk (GiB)"); enabled: root.draft-editable && !root.picker-open; field-value: root.draft.overlay;
+                                                    edited(v) => { root.edited-fields.overlay = true; root.draft.overlay = v; } }
+                                                RangeHint { text: @tr("UI" => "1–32 GiB"); } }
+                                            network-row := FormRow { label: @tr("UI" => "Network access"); help-text: HelpTip.network-text; last: true; issue: root.edited-fields.network || root.edited-fields.image ? root.issues.network : "";
+                                                center-label: true;
+                                                extra-height: max(Theme.unit-0, network-toggle.height - Theme.control-height);
+                                                network-toggle := NetworkSwitch { field-width: network-row.field-width;
+                                                    text: root.draft.destinations != "" ? @tr("UI" => "Selected destinations only") : "";
+                                                    accessible-label: @tr("UI" => "Allow network access"); enabled: root.draft-editable && root.draft.destinations == "";
+                                                    accessible-description: root.draft.destinations != "" ? @tr("UI" => "Remove the selected destinations before enabling unrestricted access.") : "";
+                                                    if root.draft.destinations != "": TipSource { explanation: @tr("UI" => "Remove the selected destinations before enabling unrestricted access."); }
+                                                    in property <bool> field-value: root.draft.network; checked: self.field-value;
+                                                    changed field-value => { self.checked = self.field-value; }
+                                                    toggled => { root.edited-fields.network = true; root.draft.network = self.checked; } }
+                                                Rectangle { horizontal-stretch: 1; } }
+                                        }
+                                    }
+                                    if VmActions.supports-network-change: DestinationEditor {
+                                        value: root.draft.destinations;
+                                        unrestricted: root.draft.network;
+                                        blocked: root.draft.network ? @tr("UI" => "Destinations are unavailable while network access is unrestricted.") : !root.draft-editable ? @tr("UI" => "Wait for the operation to finish.") : "";
+                                        toggle-service(id) => { root.draft.destinations = VmActions.toggle-service(root.draft.destinations, id); }
+                                        change(host, suffix, remove) => { root.draft.destinations = VmActions.draft-change(root.draft.destinations, host, suffix, remove); }
+                                    }
+                                }
+                            }
+                        }
+                        if root.confirming: VerticalLayout {
+                            padding: Theme.space-16; spacing: Theme.space-12; alignment: center;
+                            init => { keep.focus(); }
+                            BodyText { text: @tr("UI" => "Discard your changes?"); font-size: Theme.prompt-size; }
+                            HorizontalLayout { spacing: Theme.space-8;
+                                keep := ReferenceButton { text: @tr("UI" => "Keep editing"); clicked => { root.confirming = false; } }
+                                ReferenceButton { text: @tr("UI" => "Discard"); clicked => { root.navigate(root.destination); } }
+                            }
+                        }
+                        if root.page == Page.create-from && !root.confirming: VerticalLayout {
+                            padding: Theme.space-16; spacing: Theme.space-12; alignment: start;
+                            BodyText { text: @tr("UI" => "Create a VM from a checkpoint"); font-size: Theme.dialog-title-size; font-weight: 600; }
+                            BodyText { text: @tr("UI" => "The source VM is preserved."); }
+                            if VmActions.supports-disks: BodyText { text: @tr("UI" => "The new VM inherits the source VM's storage limits."); }
+                            BodyText { text: @tr("UI" => "New VM name"); }
+                            restore-name := LineEdit { accessible-id: "restore-name"; init => { self.focus(); } label: @tr("UI" => "New VM name"); text <=> root.from-name; enabled: !root.pending; }
+                            HorizontalLayout { alignment: end; spacing: Theme.space-8;
+                                ReferenceButton { text: @tr("UI" => "Cancel"); enabled: !root.pending; clicked => { root.page = root.back; } }
+                                restore-submit := ReferenceButton { accessible-id: "restore-submit"; text: root.pending ? @tr("UI" => "Creating…") : @tr("UI" => "Create new VM"); primary: true;
+                                    reason: root.name-issue(root.from-name, root.info); enabled: root.draft-editable && self.reason == "";
+                                    clicked => { root.submit-from(root.checkpoint-id, root.from-name); } }
+                            }
+                        }
+                        if root.page == Page.settings: SettingsPage {
+                            path <=> root.settings-path; active-version: root.active-version; executables: root.executables;
+                            selected-available: root.executable-available(root.settings-path,root.executables); probing: root.probing-executable;
+                            selected-label: root.selected-executable(root.settings-path,root.executables); expanded: root.picker-open;
+                            show-picker(x,y,w) => { root.picker-anchor = {x:x,y:y,width:w}; root.picker-open = true; }
+                            forget(path) => { root.forget-executable(path); }
+                            simulation: root.simulation; interactive: root.interactive;
+                            templates: root.templates; template-message: root.template-message; unreadable: root.templates-unreadable;
+                            browse => { root.browse-cli(); }
+                            chosen <=> root.template-selection;
+                            rename-template(i, value) => { root.rename-template(i, value); }
+                            delete-template(i) => { root.ask-delete-template(i); }
+                            answer(apply) => { if apply { root.apply-settings(root.settings-path); } root.page = Page.detail; root.focus-list(); }
+                        }
+                        if root.all-checkpoints && !root.editing: ScrollView { content-width: self.visible-width; CheckpointItems {
+                            padding:Theme.space-16; rows:root.checkpoints; warning:root.checkpoint-warning; refresh => { root.refresh(); }
+                            restore(id,vm)=>{VmActions.restore-checkpoint(id,vm);} rename(id,name)=>{VmActions.rename-checkpoint(id,name);}
+                            remove(id,name)=>{VmActions.ask-delete-checkpoint(id,name);}
+                        } }
+                        if root.page == Page.detail && root.vm-name != "": VmDetails {
+                            refresh => { root.refresh(); }
+                            current: root.current; tab <=> root.detail-tab; draft-name <=> root.checkpoint-draft;
+                            select-child(name) => { root.request-navigation(name); }
+                            menu-request: root.header-menu-request;
+                            open-menu(x, y) => { root.open-menu(root.selected, y, x - Theme.menu-width); }
+                            interactive: root.interactive;
+                            checkpoint-warning: root.checkpoint-warning;
+                            usage-text: root.usage-text;
+                            usage-description: root.usage-description;
+                            checkpoints: root.checkpoints;
+                        }
+                    }
+                }
+                }
+            }
+
+        }
+        if root.menu-index >= 0: TouchArea { clicked => { root.menu-index = -1; root.focus-list(); } }
+        menu-focus := FocusScope {
+            visible: root.menu-index >= 0;
+            x: clamp(root.menu-x, Theme.unit-0, root.width - self.width); y: clamp(root.menu-y, Theme.unit-4, root.height - self.height - Theme.unit-4);
+            width: Theme.menu-width; height: menu-entries.preferred-height;
+            Rectangle {
+                background: Theme.control-surface; border-color: Theme.menu-border; border-width: Theme.unit-1; border-radius: Theme.radius-8;
+                drop-shadow-blur: Theme.shadow-blur; drop-shadow-color: Theme.shadow;
+                menu-entries := VerticalLayout {
+                    padding: Theme.space-8; spacing: Theme.space-4;
+                    BodyText { text: root.target.name; color: Theme.text-secondary; overflow: elide; }
+                    menu-start := FlatButton { accessible-id: "menu-start"; text: @tr("UI" => "Start"); label: @tr("UI" => "Start in menu"); enabled: root.target.start;
+                        reason: root.target.blocked != "" ? root.target.blocked : @tr("UI" => "Available for stopped VMs and VMs that haven't started yet");
+                        clicked => { VmActions.start-vm(root.target.name); root.menu-index = -1; root.focus-list(); } }
+                    menu-stop := FlatButton { accessible-id: "menu-stop"; text: @tr("UI" => "Stop"); label: @tr("UI" => "Stop in menu"); enabled: root.target.stop;
+                        reason: root.target.blocked != "" ? root.target.blocked : @tr("UI" => "Available for a running VM");
+                        clicked => { VmActions.stop-vm(root.target.name); root.menu-index = -1; root.focus-list(); } }
+                    Rectangle { height: Theme.unit-1; background: Theme.separator; }
+                    if VmActions.supports-branch && root.target.running: menu-branch := FlatButton { accessible-id: "menu-branch"; text: @tr("UI" => "Branch…"); enabled: root.target.branchable; reason: @tr("UI" => "Stop the VM and start it from VMStudio to enable branching."); clicked => { root.ask-branch(root.target.name); root.menu-index = -1; } }
+                    if root.target.running && root.target.stop: menu-terminal := FlatButton { accessible-id: "menu-terminal"; text: @tr("UI" => "Open terminal"); label: @tr("UI" => "Open terminal in menu");
+                        clicked => { VmActions.open-terminal(root.target.name); root.menu-index = -1; root.focus-list(); } }
+                    if VmActions.supports-disks: menu-grow := FlatButton { text: @tr("UI" => "Increase disk size…"); enabled: root.target.grow-block == ""; reason: root.target.grow-block;
+                        clicked => { root.ask-grow(root.target.name); root.menu-index = -1; } }
+                    FlatButton { text: @tr("UI" => "Save as template…"); enabled: root.target.template-draft.cpu != "";
+                        reason: root.target.image == "" ? @tr("UI" => "The original image is unknown, so this template can't be saved.") : @tr("UI" => "CPU, memory, and network settings are unavailable.");
+                        clicked => { root.name-template(root.target.template-draft); root.menu-index = -1; } }
+                    if root.target.checkpoint-block == "": menu-delete := FlatButton { accessible-id: "menu-delete"; text: @tr("UI" => "Delete…"); destructive: true; enabled: root.target.delete-allowed;
+                        reason: root.target.blocked != "" ? root.target.blocked : @tr("UI" => "Available for stopped VMs and VMs that haven't started yet");
+                        clicked => { root.ask-delete(root.target.name); root.menu-index = -1; } }
+                }
+            }
+        }
+    }
+    if (root.editing || root.page == Page.settings) && root.picker-open: Rectangle {
+        TouchArea { clicked => { root.picker-open = false; root.picker-focus += 1; } }
+        PickerList {
+            history-count: root.page != Page.settings && root.image-list ? root.image-history-count : 0;
+            has-first: root.page == Page.settings || !root.image-list;
+            forget(i) => { root.forget-image(root.image-choices[i].value); root.picker-open = false; root.picker-focus += 1; }
+            width: min(root.width, max(root.image-list && root.page != Page.settings ? 3 * Theme.menu-width : Theme.menu-width, root.picker-anchor.width)); x: min(root.picker-anchor.x, root.width - self.width); y: min(root.picker-anchor.y, root.height - self.height);
+            unavailable-reason: root.page == Page.settings ? @tr("UI" => "Executable not found. Browse to register its new location.") : "";
+            first: root.page == Page.settings ? @tr("UI" => "Select an executable") : root.image-list ? @tr("UI" => "Built-in image") : @tr("UI" => "Choose a template");
+            rows: root.page == Page.settings ? root.executables : root.image-list ? root.image-choices : root.templates; selected: root.image-list ? root.current-image : root.chosen-template;
+            choose(i) => { if root.page == Page.settings { root.settings-path = i < 0 ? "" : root.executables[i].value; root.picker-open = false; } else if root.image-list { root.choose-image(i); } else { root.choose-template(i); } }
+            dismiss => { root.picker-open = false; root.picker-focus += 1; }
+        }
+    }
+    if root.modal-open: ConfirmationOverlay {
+        title: root.confirm-title; target: root.confirm-target; paragraphs: root.confirm-paragraphs; action: root.confirm-action;
+        destructive: root.confirm-danger; help: root.confirm-help; branch: root.confirm-branch; child <=> root.branch-name;
+        grow: root.confirm-grow; source: root.grow-source; storage <=> root.new-storage; overlay <=> root.new-overlay;
+        name-error: root.confirm-grow ? root.growth-issue(root.grow-source.storage.value, root.grow-source.overlay.value, root.new-storage, root.new-overlay) : root.confirm-branch ? root.name-issue(root.branch-name, root.info) : "";
+        answer(ok) => { root.answer-confirm(ok); }
+    }
+
+    if HelpTip.message != "": HelpBubble { screen-width: root.width; screen-height: root.height; }
+}

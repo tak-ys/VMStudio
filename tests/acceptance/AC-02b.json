@@ -1,0 +1,149 @@
+{
+  "id": "AC-02b",
+  "covers": [
+    "R-OP-2",
+    "R-OP-6"
+  ],
+  "title": "同名で作り直された VM には、事前照合で許される操作だけを発行する",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-reused",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh",
+      "expect": {
+        "display": {
+          "vmstudio-reused": "Stopped"
+        },
+        "offered": {
+          "vmstudio-reused": [
+            "start",
+            "delete"
+          ]
+        }
+      }
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-reused",
+      "op": "delete"
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-reused",
+      "op": "create"
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-reused",
+      "op": "start"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-reused",
+      "op": "delete",
+      "expect": {
+        "dispatched": false,
+        "error": "stateChanged",
+        "display": {
+          "vmstudio-reused": "Running"
+        },
+        "offered": {
+          "vmstudio-reused": [
+            "stop"
+          ]
+        },
+        "locked": {
+          "vmstudio-reused": false
+        },
+        "backendCalls": {
+          "vmstudio-reused": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "display": {
+          "vmstudio-reused": "Running"
+        }
+      }
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-reused",
+      "op": "delete"
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-reused",
+      "op": "create"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-reused",
+      "op": "stop",
+      "expect": {
+        "dispatched": false,
+        "error": "stateChanged",
+        "display": {
+          "vmstudio-reused": "Stopped"
+        },
+        "offered": {
+          "vmstudio-reused": [
+            "start",
+            "delete"
+          ]
+        },
+        "locked": {
+          "vmstudio-reused": false
+        },
+        "backendCalls": {
+          "vmstudio-reused": 0
+        }
+      }
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-reused",
+      "op": "delete"
+    },
+    {
+      "do": "external",
+      "vm": "vmstudio-reused",
+      "op": "create"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-reused",
+      "op": "delete",
+      "expect": {
+        "dispatched": true,
+        "backendCalls": {
+          "vmstudio-reused": 1
+        }
+      }
+    },
+    {
+      "do": "complete",
+      "vm": "vmstudio-reused",
+      "outcome": "success",
+      "expect": {
+        "display": {
+          "vmstudio-reused": "Absent"
+        },
+        "backendCalls": {
+          "vmstudio-reused": 1
+        }
+      }
+    }
+  ]
+}

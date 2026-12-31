@@ -1,0 +1,49 @@
+name: Rust workspace
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup component add rustfmt clippy
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Check domain backend boundary
+        run: |
+          if grep -Einr --include='*.rs' -- 'smolvm|machine |parent_machine|"(created|unreachable|memory_mib|cpu_percent)"|--(name|state-dir|branchable|from|freeze-source|no-net|net|image|mem|cpus|force)\b' crates/domain/src; then
+            exit 1
+          fi
+      - name: Test release path checks
+        run: python3 -m unittest discover -s tests -p test_release_paths.py
+      - name: Check UI language boundary
+        run: |
+          python3 -m unittest discover -s tests -p test_ui_language_boundary.py
+          python3 tests/check_ui_language_boundary.py
+      - name: Check product design tokens
+        run: |
+          python3 -m unittest discover -s tests -p test_design_tokens.py
+          python3 tests/design_tokens.py
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          arguments: --locked --all-features

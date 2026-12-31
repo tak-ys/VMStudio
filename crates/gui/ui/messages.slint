@@ -1,0 +1,698 @@
+export global Messages {
+    public pure function event-timeout() -> string { return @tr("Messages" => "The request timed out after 5 seconds."); }
+    public pure function event-process() -> string { return @tr("Messages" => "The smolvm process could not start or stopped unexpectedly."); }
+    public pure function event-truncated() -> string { return @tr("Messages" => "The output was truncated."); }
+    public pure function event-invalid() -> string { return @tr("Messages" => "The response format was unexpected."); }
+    public pure function event-no-time() -> string { return @tr("Messages" => "No timestamp"); }
+    public pure function event-resolve() -> string { return @tr("Messages" => "DNS lookup"); }
+    public pure function event-connect() -> string { return @tr("Messages" => "TCP connection"); }
+    public pure function event-sendto() -> string { return @tr("Messages" => "UDP send"); }
+    public pure function template-unknown-service(name: string, id: string) -> string { return @tr("Messages" => "{0} (unavailable network item: {1})", name, id); }
+    public pure function credential-destinations(hosts: string) -> string { return @tr("Messages" => "Credential destinations: {0}", hosts); }
+
+    public pure function connections-may-remain(names: string) -> string { return @tr("Messages" => "{0}: Existing connections may remain open. Restart the VM to close them.", names); }
+    public pure function enter-host() -> string { return @tr("Messages" => "Enter a host name."); }
+    public pure function host-pattern-error() -> string { return @tr("Messages" => "Wildcards (*) and a leading = cannot be used. Select Include subdomains to allow subdomains."); }
+    public pure function host-address-error() -> string { return @tr("Messages" => "IP addresses cannot be used. Enter a host name."); }
+    public pure function duplicate-host() -> string { return @tr("Messages" => "This destination is already allowed."); }
+    public pure function invalid-destinations() -> string { return @tr("Messages" => "Check the selected destinations and network mode."); }
+    public pure function recorded-hosts(a: string) -> string { return @tr("Messages" => "Allowed hosts: {0}", a); }
+    public pure function private-exceptions(a: string) -> string { return @tr("Messages" => "Private network exceptions: {0}", a); }
+    public pure function recorded-cidrs(a: string, b: string) -> string { return @tr("Messages" => "IP ranges ({0}): {1}", a, b); }
+    public pure function cidr-source() -> string { return @tr("Messages" => "VMStudio cannot tell whether smolvm derived these ranges from a host or they were added separately."); }
+
+    public pure function templates-disk-range() -> string {
+        return @tr("Messages" => "Specify 1–32 GiB for the data disk and the system disk.");
+    }
+    public pure function templates-invalid-image() -> string {
+        return @tr("Messages" => "Check the image reference.");
+    }
+    public pure function templates-host-limits() -> string {
+        return @tr("Messages" => "The CPU or memory value exceeds the host limits.");
+    }
+    public pure function templates-read() -> string {
+        return @tr("Messages" => "Couldn’t read templates.");
+    }
+    public pure function templates-write() -> string {
+        return @tr("Messages" => "Couldn’t save templates. Check the destination’s free space and permissions.");
+    }
+    public pure function templates-name-length() -> string {
+        return @tr("Messages" => "Enter a template name between 1 and 64 characters.");
+    }
+    public pure function templates-duplicate-name() -> string {
+        return @tr("Messages" => "A template with this name already exists.");
+    }
+    public pure function templates-capacity() -> string {
+        return @tr("Messages" => "You can save up to 50 templates.");
+    }
+    public pure function templates-cannot-edit() -> string {
+        return @tr("Messages" => "This template can’t be changed.");
+    }
+    public pure function templates-missing() -> string {
+        return @tr("Messages" => "The template was not found.");
+    }
+    public pure function templates-locked() -> string {
+        return @tr("Messages" => "Templates are being saved in another window.");
+    }
+    public pure function templates-changed() -> string {
+        return @tr("Messages" => "Templates have changed. Reopen VMStudio.");
+    }
+    public pure function checkpoints-unverified() -> string {
+        return @tr("Messages" => "Couldn’t verify the checkpoint.");
+    }
+    public pure function checkpoints-catalog() -> string {
+        return @tr("Messages" => "Couldn’t read or write the checkpoint list.");
+    }
+    public pure function checkpoints-busy() -> string {
+        return @tr("Messages" => "Wait for the checkpoint operation to finish before changing it.");
+    }
+    public pure function checkpoints-name-length() -> string {
+        return @tr("Messages" => "Enter a name between 1 and 128 characters.");
+    }
+    public pure function checkpoints-low-space() -> string {
+        return @tr("Messages" => "There isn’t enough free space to save the checkpoint.");
+    }
+    public pure function checkpoints-version-mismatch() -> string {
+        return @tr("Messages" => "The smolvm version differs from the version used to save the checkpoint.");
+    }
+    public pure function checkpoints-unreadable-journal() -> string {
+        return @tr("Messages" => "Couldn’t verify the operation journal.");
+    }
+    public pure function checkpoints-selection-changed() -> string {
+        return @tr("Messages" => "The checkpoints changed. Deletion was canceled. Select Delete again.");
+    }
+    public pure function checkpoints-record-changed() -> string {
+        return @tr("Messages" => "The checkpoint record changed. Check the list for remaining checkpoints.");
+    }
+    public pure function checkpoints-delete-file() -> string {
+        return @tr("Messages" => "Couldn’t delete the file. Its record was kept in the list.");
+    }
+    public pure function checkpoints-no-destination() -> string {
+        return @tr("Messages" => "The storage location is unavailable.");
+    }
+    public pure function checkpoints-unsupported() -> string {
+        return @tr("Messages" => "This backend doesn’t support checkpoints.");
+    }
+    public pure function checkpoints-not-running() -> string {
+        return @tr("Messages" => "Only a running VM can be saved.");
+    }
+    public pure function checkpoints-state-changed() -> string {
+        return @tr("Messages" => "The VM state changed.");
+    }
+    public pure function checkpoints-save-start() -> string {
+        return @tr("Messages" => "Couldn’t start saving the checkpoint.");
+    }
+    public pure function checkpoints-invalid-vm-name() -> string {
+        return @tr("Messages" => "Check the name of the new VM.");
+    }
+    public pure function checkpoints-name-in-use() -> string {
+        return @tr("Messages" => "The new VM name is already in use.");
+    }
+    public pure function checkpoints-restore-start() -> string {
+        return @tr("Messages" => "Couldn’t start creating the new VM.");
+    }
+    public pure function checkpoints-unknown-result() -> string {
+        return @tr("Messages" => "Couldn’t verify the result. Check the checkpoint list.");
+    }
+    public pure function checkpoints-save-file() -> string {
+        return @tr("Messages" => "Couldn’t save the file.");
+    }
+    public pure function checkpoints-unknown-destination() -> string {
+        return @tr("Messages" => "Couldn’t identify the storage location.");
+    }
+    public pure function checkpoints-unknown-space() -> string {
+        return @tr("Messages" => "Couldn’t check free space at the storage location.");
+    }
+    public pure function usage-compact(cpu: string, mb: string) -> string {
+        return @tr("Messages" => "CPU {0}  Memory {1} MB", cpu, mb);
+    }
+    public pure function usage-description(cpu: string, used: string, total: string) -> string {
+        return @tr("Messages" => "Host CPU  {0} (1 core = 100%)\nGuest memory  {1} / {2} MiB", cpu, used, total);
+    }
+    public pure function usage-unavailable() -> string {
+        return @tr("Messages" => "Unavailable");
+    }
+    public pure function redacted() -> string {
+        return @tr("Messages" => "[redacted]");
+    }
+    public pure function network-socket-path-too-long() -> string {
+        return @tr("Messages" => "smolvm can’t start this VM because the path to its network socket is too long.");
+    }
+    public pure function missing-libraries() -> string {
+        return @tr("Messages" => "Some smolvm files are missing. Check that all files from its ZIP are in the same folder.");
+    }
+    public pure function masked-diagnostic() -> string {
+        return @tr("Messages" => "The smolvm error text may contain sensitive information and is hidden.");
+    }
+    public pure function config-unregistered() -> string {
+        return @tr("Messages" => "smolvm isn’t registered.");
+    }
+    public pure function config-missing() -> string {
+        return @tr("Messages" => "In Settings, click Browse… to choose smolvm.exe, then click Apply settings. The ? next to Executable shows the download URL.");
+    }
+    public pure function config-path() -> string {
+        return @tr("Messages" => "Enter the absolute path to smolvm.exe.");
+    }
+    public pure function config-not-found() -> string {
+        return @tr("Messages" => "Couldn’t find smolvm. Check the path in Settings.");
+    }
+    public pure function config-version-found(version: string) -> string {
+        return @tr("Messages" => "The executable now reports smolvm {0}. Browse to register it again.", version);
+    }
+    public pure function config-terminal() -> string { return @tr("Messages" => "Close the VM terminal before switching executables."); }
+    public pure function config-journal() -> string { return @tr("Messages" => "Check that the operation has finished and that you can read and write the operation journal."); }
+    public pure function config-owner(version: string) -> string { return @tr("Messages" => "A pending operation belongs to smolvm {0}. Switch to smolvm {0} to recover it.", version); }
+    public pure function config-version() -> string {
+        return @tr("Messages" => "Select an executable that reports smolvm MAJOR.MINOR.PATCH.");
+    }
+    public pure function config-start() -> string {
+        return @tr("Messages" => "Couldn’t start smolvm. Check that all files from its ZIP are in the same folder and that you have permission to run it.");
+    }
+    public pure function config-save() -> string {
+        return @tr("Messages" => "Couldn’t save settings. Check write access to the settings folder.");
+    }
+    public pure function notice-read-journal() -> string {
+        return @tr("Messages" => "Check the operation journal’s contents and read permissions.");
+    }
+    public pure function notice-backup() -> string {
+        return @tr("Messages" => "Couldn’t back up the journal. Check the file permissions.");
+    }
+    public pure function notice-unconfirmed() -> string {
+        return @tr("Messages" => "Some operation records are unconfirmed. Check the journal and settings.");
+    }
+    public pure function create-unknown() -> string {
+        return @tr("Messages" => "Couldn’t confirm whether the VM was created. Select Refresh to check the list.");
+    }
+    public pure function unknown() -> string {
+        return @tr("Messages" => "Unknown");
+    }
+    public pure function operation() -> string {
+        return @tr("Messages" => "Operation");
+    }
+    public pure function inventory() -> string {
+        return @tr("Messages" => "Inventory");
+    }
+    public pure function disk() -> string {
+        return @tr("Messages" => "Disk");
+    }
+    public pure function drive(letter: string) -> string {
+        return @tr("Messages" => "Drive {0}:", letter);
+    }
+    public pure function disk-full(drive: string, available: string) -> string {
+        return @tr("Messages" => "{0} is low on free space ({1} GB remaining). Free up space and try again.", drive, available);
+    }
+    public pure function list-failure() -> string {
+        return @tr("Messages" => "Couldn’t retrieve the VM list.");
+    }
+    public pure function list-invalid() -> string {
+        return @tr("Messages" => "Couldn’t parse the VM list. Check the smolvm version and state.");
+    }
+    public pure function list-no-cli() -> string {
+        return @tr("Messages" => "Couldn’t find smolvm. Check the executable path in Settings.");
+    }
+    public pure function list-nonzero() -> string {
+        return @tr("Messages" => "smolvm couldn’t list the VMs. Try again.");
+    }
+    public pure function snapshot-error() -> string {
+        return @tr("Messages" => "Couldn’t load the list. Check the smolvm state and settings.");
+    }
+    public pure function unusable-cli() -> string {
+        return @tr("Messages" => "smolvm is unavailable.");
+    }
+    public pure function checkpoint-failure() -> string {
+        return @tr("Messages" => "Couldn’t complete the checkpoint operation.");
+    }
+    public pure function terminal-failure() -> string {
+        return @tr("Messages" => "Couldn’t open the terminal.");
+    }
+    public pure function terminal-sim() -> string {
+        return @tr("Messages" => "The terminal is unavailable in simulation. Open it on a live VM.");
+    }
+    public pure function terminal-state() -> string {
+        return @tr("Messages" => "Can’t connect now. Check the VM state.");
+    }
+    public pure function terminal-settings() -> string {
+        return @tr("Messages" => "Check the smolvm path in Settings and reopen the terminal.");
+    }
+    public pure function delete-canceled() -> string {
+        return @tr("Messages" => "VM deletion was canceled.");
+    }
+    public pure function delete-running() -> string {
+        return @tr("Messages" => "Deletion was canceled because the VM started.");
+    }
+    public pure function journal-read() -> string {
+        return @tr("Messages" => "Couldn’t read the operation journal.");
+    }
+    public pure function check-disk() -> string {
+        return @tr("Messages" => "Check free disk space and file permissions.");
+    }
+    public pure function delete-remainder() -> string {
+        return @tr("Messages" => "The VM was deleted, but some checkpoints remain.");
+    }
+    public pure function save-checkpoint-failed() -> string {
+        return @tr("Messages" => "Couldn’t save the checkpoint.");
+    }
+    public pure function preflight-failed() -> string {
+        return @tr("Messages" => "Couldn’t check the VM’s state. Select Retry to refresh the list.");
+    }
+    public pure function state-changed() -> string {
+        return @tr("Messages" => "The VM’s state changed. The operation was canceled. Check the list.");
+    }
+    public pure function network-mismatch() -> string {
+        return @tr("Messages" => "The reported network setting differs from the requested setting. Check the current setting.");
+    }
+    public pure function wait-unlocked() -> string {
+        return @tr("Messages" => "Wait for this VM’s operation to finish and try again.");
+    }
+    public pure function journal-write() -> string {
+        return @tr("Messages" => "Couldn’t save the operation journal. Check free space and write permissions.");
+    }
+    public pure function unsupported() -> string {
+        return @tr("Messages" => "This backend doesn’t support this operation.");
+    }
+    public pure function invalid-input() -> string {
+        return @tr("Messages" => "Check the VM name, image, CPU count, and memory size.");
+    }
+    public pure function backend-unknown() -> string {
+        return @tr("Messages" => "Couldn’t verify the smolvm result. Select Retry to refresh the list.");
+    }
+    public pure function final-list() -> string {
+        return @tr("Messages" => "Couldn’t refresh the list after the operation. Select Retry.");
+    }
+    public pure function delete() -> string {
+        return @tr("Messages" => "Delete");
+    }
+    public pure function only-system-grew() -> string {
+        return @tr("Messages" => "The system disk has the requested size. The data disk does not.");
+    }
+    public pure function only-disk-grew() -> string {
+        return @tr("Messages" => "The data disk has the requested size. The system disk does not.");
+    }
+    public pure function neither-grew() -> string {
+        return @tr("Messages" => "Neither the data disk nor the system disk has the requested size.");
+    }
+    public pure function disk-size-mismatch() -> string {
+        return @tr("Messages" => "The data disk does not have the requested size.");
+    }
+    public pure function system-size-mismatch() -> string {
+        return @tr("Messages" => "The system disk does not have the requested size.");
+    }
+    public pure function status-waiting() -> string {
+        return @tr("Messages" => "Busy: waiting for a response");
+    }
+    public pure function status-creating() -> string {
+        return @tr("Messages" => "Creating…");
+    }
+    public pure function status-deleting() -> string {
+        return @tr("Messages" => "Deleting…");
+    }
+    public pure function status-saving() -> string {
+        return @tr("Messages" => "Saving…");
+    }
+    public pure function status-starting() -> string {
+        return @tr("Messages" => "Starting…");
+    }
+    public pure function status-growing() -> string {
+        return @tr("Messages" => "Increasing storage…");
+    }
+    public pure function status-network() -> string {
+        return @tr("Messages" => "Changing network settings…");
+    }
+    public pure function status-branching() -> string {
+        return @tr("Messages" => "Branching…");
+    }
+    public pure function status-stopping() -> string {
+        return @tr("Messages" => "Stopping…");
+    }
+    public pure function status-frozen() -> string {
+        return @tr("Messages" => "Frozen (branch source)");
+    }
+    public pure function status-absent() -> string {
+        return @tr("Messages" => "Not created");
+    }
+    public pure function status-running() -> string {
+        return @tr("Messages" => "Running");
+    }
+    public pure function status-unknown() -> string {
+        return @tr("Messages" => "Unknown state");
+    }
+    public pure function status-created() -> string {
+        return @tr("Messages" => "Never started");
+    }
+    public pure function status-stopped() -> string {
+        return @tr("Messages" => "Stopped");
+    }
+    public pure function reason-uncertain() -> string {
+        return @tr("Messages" => "Couldn’t verify the last operation. Check the VM state.");
+    }
+    public pure function reason-timeout() -> string {
+        return @tr("Messages" => "Waiting for smolvm to finish.");
+    }
+    public pure function reason-lineage() -> string {
+        return @tr("Messages" => "Couldn’t retrieve the branch source. Refresh the list.");
+    }
+    public pure function reason-children() -> string {
+        return @tr("Messages" => "Delete the remaining branches first.");
+    }
+    public pure function reason-unreachable() -> string {
+        return @tr("Messages" => "smolvm reported this VM as unreachable. Check its state.");
+    }
+    public pure function reason-list() -> string {
+        return @tr("Messages" => "Couldn’t retrieve the list to verify the state. Select Refresh.");
+    }
+    public pure function reason-no-state() -> string {
+        return @tr("Messages" => "No state information is available. Select Refresh to check again.");
+    }
+    public pure function delete-disk() -> string {
+        return @tr("Messages" => "All data on this VM’s disk will be permanently lost.");
+    }
+    public pure function delete-descendants() -> string {
+        return @tr("Messages" => "Other VMs created from its checkpoints will remain.");
+    }
+    public pure function source-unknown() -> string {
+        return @tr("Messages" => "Source VM unknown");
+    }
+    public pure function source-vm(vm: string) -> string {
+        return @tr("Messages" => "Source VM: {0}", vm);
+    }
+    public pure function source-deleted(vm: string) -> string {
+        return @tr("Messages" => "Source VM deleted ({0})", vm);
+    }
+    public pure function source-state(vm: string) -> string {
+        return @tr("Messages" => "Source VM: {0} (state unknown)", vm);
+    }
+    public pure function time-unknown() -> string {
+        return @tr("Messages" => "Time unknown");
+    }
+    public pure function unverified-used() -> string {
+        return @tr("Messages" => "Unverified · in use");
+    }
+    public pure function unverified() -> string {
+        return @tr("Messages" => "Unverified");
+    }
+    public pure function in-use() -> string {
+        return @tr("Messages" => "In use");
+    }
+    public pure function cp-creating() -> string {
+        return @tr("Messages" => "Creating");
+    }
+    public pure function suggested-checkpoint(timestamp: string) -> string {
+        return @tr("Messages" => "Before changes {0}", timestamp);
+    }
+    public pure function queue-failed() -> string {
+        return @tr("Messages" => "Couldn’t submit the operation.");
+    }
+    public pure function name-empty() -> string {
+        return @tr("Messages" => "Enter a name.");
+    }
+    public pure function name-invalid() -> string {
+        return @tr("Messages" => "Start with an ASCII letter or digit. Use up to 128 letters, digits, underscores, or hyphens. Avoid consecutive or trailing hyphens.");
+    }
+    public pure function name-exists() -> string {
+        return @tr("Messages" => "A VM with this name already exists. Enter another name.");
+    }
+    public pure function image-options() -> string {
+        return @tr("Messages" => "Enter only an image name. Command options aren’t supported.");
+    }
+    public pure function image-reference() -> string {
+        return @tr("Messages" => "Enter a registry image reference.");
+    }
+    public pure function cpu-range-error(maximum: string) -> string {
+        return @tr("Messages" => "Enter a whole number from 1 to {0}.", maximum);
+    }
+    public pure function memory-range-error(maximum: string) -> string {
+        return @tr("Messages" => "Enter a whole number from 256 to {0} MiB.", maximum);
+    }
+    public pure function disk-range-error() -> string {
+        return @tr("Messages" => "Enter a whole number from 1 to 32 GiB.");
+    }
+    public pure function storage-warning(available: string) -> string {
+        return @tr("Messages" => "The requested capacity exceeds the drive’s available space ({0} GB). Using the full capacity would fill the drive.", available);
+    }
+    public pure function cpu-range(maximum: string) -> string {
+        return @tr("Messages" => "1–{0} vCPU", maximum);
+    }
+    public pure function memory-range(maximum: string) -> string {
+        return @tr("Messages" => "256–{0} MiB", maximum);
+    }
+    public pure function queue-reopen() -> string {
+        return @tr("Messages" => "Couldn’t submit the operation. Reopen VMStudio.");
+    }
+    public pure function confirm-delete-vm() -> string {
+        return @tr("Messages" => "Delete this VM?");
+    }
+    public pure function confirm-grow() -> string {
+        return @tr("Messages" => "Increase storage?");
+    }
+    public pure function confirm-branch() -> string {
+        return @tr("Messages" => "Branch this VM?");
+    }
+    public pure function confirm-network() -> string {
+        return @tr("Messages" => "Allow network access?");
+    }
+    public pure function confirm-release() -> string {
+        return @tr("Messages" => "Release the lock?");
+    }
+    public pure function confirm-reset() -> string {
+        return @tr("Messages" => "Back up and reset the operation journal?");
+    }
+    public pure function confirm-delete-checkpoint() -> string {
+        return @tr("Messages" => "Delete this checkpoint?");
+    }
+    public pure function confirm-delete-template() -> string {
+        return @tr("Messages" => "Delete this template?");
+    }
+    public pure function target-checkpoint(name: string) -> string {
+        return @tr("Messages" => "Checkpoint: {0}", name);
+    }
+    public pure function target-template(name: string) -> string {
+        return @tr("Messages" => "Template: {0}", name);
+    }
+    public pure function action-branch() -> string {
+        return @tr("Messages" => "Branch");
+    }
+    public pure function action-grow() -> string {
+        return @tr("Messages" => "Increase storage");
+    }
+    public pure function action-network() -> string {
+        return @tr("Messages" => "Allow network access");
+    }
+    public pure function action-release() -> string {
+        return @tr("Messages" => "Release lock");
+    }
+    public pure function action-reset() -> string {
+        return @tr("Messages" => "Back up and reset");
+    }
+    public pure function grow-invalid() -> string {
+        return @tr("Messages" => "Increase at least one limit. The maximum is 32 GiB.");
+    }
+    public pure function no-shrink() -> string {
+        return @tr("Messages" => "Storage limits can’t be reduced later.");
+    }
+    public pure function network-consequence() -> string {
+        return @tr("Messages" => "Programs inside the VM will be able to access external networks, including the internet.\nDeny rules added from the CLI are not restored.");
+    }
+    public pure function reset-consequence() -> string {
+        return @tr("Messages" => "Unfinished operations can no longer be tracked.\nCheck each VM before continuing.");
+    }
+    public pure function release-consequence() -> string {
+        return @tr("Messages" => "The previous operation can no longer be tracked. Check the VM before continuing.");
+    }
+    public pure function delete-checkpoint-consequence() -> string {
+        return @tr("Messages" => "The checkpoint file will be permanently deleted. Its source VM and VMs created from it will remain.");
+    }
+    public pure function delete-template-consequence() -> string {
+        return @tr("Messages" => "These saved settings will be deleted. VMs created with this template will remain.");
+    }
+    public pure function target-changed() -> string {
+        return @tr("Messages" => "The target changed and the operation was canceled. Select it again.");
+    }
+    public pure function folder-error() -> string {
+        return @tr("Messages" => "Couldn’t open the folder. Select Details to see the journal location.");
+    }
+    public pure function disk-limit() -> string {
+        return @tr("Messages" => "The VMStudio limit (32 GiB) has been reached.");
+    }
+    public pure function refresh-disk() -> string {
+        return @tr("Messages" => "Refresh the list to check current storage limits.");
+    }
+    public pure function default-gib(size: string) -> string {
+        return @tr("Messages" => "{0} GiB (default)", size);
+    }
+    public pure function branch-consequence() -> string {
+        return @tr("Messages" => "The source VM will be frozen. You can start or delete it after deleting all its branches.");
+    }
+    public pure function unusable-template(name: string) -> string {
+        return @tr("Messages" => "{0} (unavailable)", name);
+    }
+    public pure function templates-read-error() -> string {
+        return @tr("Messages" => "Couldn’t read templates.");
+    }
+    public pure function template-integers() -> string {
+        return @tr("Messages" => "Enter whole numbers for CPU and memory.");
+    }
+    public pure function template-disk-range() -> string {
+        return @tr("Messages" => "Specify 1–32 GiB for the data disk and the system disk.");
+    }
+    public pure function template-saved() -> string {
+        return @tr("Messages" => "Template saved.");
+    }
+    public pure function template-updated() -> string {
+        return @tr("Messages" => "Template updated.");
+    }
+    public pure function template-changed() -> string {
+        return @tr("Messages" => "The template changed.");
+    }
+    public pure function template-deleted() -> string {
+        return @tr("Messages" => "Template deleted.");
+    }
+    public pure function fixture-error() -> string {
+        return @tr("Messages" => "Couldn’t load the benchmark VM list.");
+    }
+    public pure function builtin-history-image() -> string { return @tr("UI" => "Built-in image"); }
+    public pure function booted-image(date: string) -> string { return @tr("Messages" => "Started successfully ({0})", date); }
+    public pure function booted-image-version(version: string, date: string) -> string {
+        return @tr("Messages" => "Started successfully (smolvm {0}, {1})", version, date);
+    }
+    public pure function custom-image() -> string {
+        return @tr("Messages" => "Other (enter a name)");
+    }
+    public pure function wait-for-operation() -> string {
+        return @tr("Messages" => "Wait for this VM’s operation to finish.");
+    }
+    public pure function read-only() -> string {
+        return @tr("Messages" => "Currently read-only. Check the operation journal.");
+    }
+    public pure function wait-refresh() -> string {
+        return @tr("Messages" => "Wait for the operation to finish and refresh the list.");
+    }
+    public pure function grow-stopped() -> string {
+        return @tr("Messages" => "Stop the VM to increase its storage.");
+    }
+    public pure function delete-checkpoint-in-use() -> string {
+        return @tr("Messages" => "A checkpoint is in use. The VM can’t be deleted.");
+    }
+    public pure function menu-vm-gone() -> string {
+        return @tr("Messages" => "The VM left the list, so its menu was closed.");
+    }
+    public pure function missing-cli() -> string {
+        return @tr("Messages" => "Couldn’t find smolvm. Check Settings.");
+    }
+    public pure function refresh-failed() -> string {
+        return @tr("Messages" => "Couldn’t load the VM list. Select Refresh to try again.");
+    }
+    public pure function network-state() -> string {
+        return @tr("Messages" => "The reported network setting differs from the requested setting.");
+    }
+    public pure function check-input() -> string {
+        return @tr("Messages" => "Check the VM name, image, CPU count, and memory size you entered.");
+    }
+    public pure function wrong-state() -> string {
+        return @tr("Messages" => "This operation is unavailable in the current state. Check the list.");
+    }
+    public pure function vm-busy() -> string {
+        return @tr("Messages" => "This VM is busy.");
+    }
+    public pure function save-record-failed() -> string {
+        return @tr("Messages" => "Couldn’t save the operation record.");
+    }
+    public pure function no-state() -> string {
+        return @tr("Messages" => "Couldn’t retrieve the state.");
+    }
+    public pure function log-warning() -> string {
+        return @tr("Messages" => "Couldn’t write the activity log. VM operations can continue.");
+    }
+    public pure function launch-args() -> string {
+        return @tr("Messages" => "Use --simulate or specify --smolvm followed by the executable’s absolute path.");
+    }
+    public pure function already-running() -> string {
+        return @tr("Messages" => "VMStudio is already running.");
+    }
+    public pure function journal-open() -> string {
+        return @tr("Messages" => "Couldn’t open the operation journal. Check access to your user folder.");
+    }
+    public pure function host-limits() -> string {
+        return @tr("Messages" => "Couldn’t read the host CPU count and memory size.");
+    }
+    public pure function vm-created(name: string) -> string {
+        return @tr("Messages" => "Created {0}.", name);
+    }
+    public pure function target-vm(name: string) -> string {
+        return @tr("Messages" => "VM: {0}", name);
+    }
+    public pure function exit-code(command: string, code: string) -> string {
+        return @tr("Messages" => "{0} exit code: {1}", command, code);
+    }
+    public pure function branch-inherited(disk: string, system: string) -> string {
+        return @tr("Messages" => "The source VM will be frozen. You can start or delete it after deleting all its branches.\nInherited limits: data disk {0}, system disk {1}", disk, system);
+    }
+    public pure function at-least(size: string) -> string {
+        return @tr("Messages" => "at least {0}", size);
+    }
+    public pure function checkpoint-meta(created: string, size: string) -> string {
+        return @tr("Messages" => "{0}  {1}", created, size);
+    }
+    public pure function deleting-checkpoints(count: int, size: string) -> string {
+        return @tr("Messages" => "{n} checkpoint ({0}) for this VM will also be deleted." | "{n} checkpoints ({0}) for this VM will also be deleted." % count, size);
+    }
+    public pure function verify-start(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t verify startup for VM {0}.", vm);
+    }
+    public pure function verify-start-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t verify startup for the VM.");
+    }
+    public pure function verify-grow-disks(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t verify the storage change for VM {0}.", vm);
+    }
+    public pure function verify-grow-disks-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t verify the storage change for the VM.");
+    }
+    public pure function verify-set-network(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t verify the network change for VM {0}.", vm);
+    }
+    public pure function verify-set-network-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t verify the network change for the VM.");
+    }
+    public pure function verify-branch(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t verify branching for VM {0}.", vm);
+    }
+    public pure function verify-branch-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t verify branching for the VM.");
+    }
+    public pure function verify-stop(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t verify shutdown for VM {0}.", vm);
+    }
+    public pure function verify-stop-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t verify shutdown for the VM.");
+    }
+    public pure function verify-create(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t verify creation for VM {0}.", vm);
+    }
+    public pure function verify-create-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t verify creation for the VM.");
+    }
+    public pure function verify-delete(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t verify deletion for VM {0}.", vm);
+    }
+    public pure function verify-delete-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t verify deletion for the VM.");
+    }
+    public pure function verify-checkpoint(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t verify checkpoint creation for VM {0}.", vm);
+    }
+    public pure function verify-checkpoint-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t verify checkpoint creation for the VM.");
+    }
+    public pure function verify-partial-size(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t change all storage limits for VM {0}.", vm);
+    }
+    public pure function verify-partial-size-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t change all storage limits for the VM.");
+    }
+    public pure function verify-size(vm: string) -> string {
+        return @tr("Messages" => "Couldn’t change the storage limits for VM {0}.", vm);
+    }
+    public pure function verify-size-unnamed() -> string {
+        return @tr("Messages" => "Couldn’t change the storage limits for the VM.");
+    }
+}

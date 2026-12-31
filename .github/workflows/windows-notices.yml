@@ -1,0 +1,38 @@
+name: Windows product notices
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'Cargo.lock'
+      - '**/Cargo.toml'
+      - 'tools/third_party_notices.py'
+      - 'THIRD-PARTY-NOTICES.txt'
+      - '.github/workflows/windows-notices.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Cargo.lock'
+      - '**/Cargo.toml'
+      - 'tools/third_party_notices.py'
+      - 'THIRD-PARTY-NOTICES.txt'
+      - '.github/workflows/windows-notices.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-notices-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notices:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/third_party_notices.py --check

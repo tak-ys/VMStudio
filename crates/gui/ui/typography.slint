@@ -1,0 +1,58 @@
+import { Theme } from "theme.slint";
+
+export component BodyText inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.text-family;
+    font-size: Theme.body-size;
+    font-weight: self.font-size == Theme.body-size || self.font-size == Theme.caption-size ? Theme.body-weight : 400;
+    vertical-alignment: center;
+}
+
+// A browser line box preserves its layout bounds while its baseline snaps down.
+export component LineLabel inherits Rectangle {
+    in property <string> text;
+    in property <brush> foreground: Theme.text-primary;
+    in-out property <int> font-weight <=> caption.font-weight;
+    height: Theme.body-line;
+    preferred-width: caption.preferred-width;
+    caption := BodyText {
+        width: parent.width;
+        y: Theme.unit-1; height: parent.height;
+        text: root.text; color: root.foreground; overflow: elide;
+    }
+}
+
+export struct FontRun { text: string, japanese: bool }
+export global MonoFonts { pure callback split(string) -> [FontRun]; }
+
+export component MonoValue inherits Rectangle {
+    in property <string> text;
+    in property <brush> foreground: Theme.text-primary;
+    private property <[FontRun]> runs: MonoFonts.split(text);
+    preferred-width: line.preferred-width;
+    preferred-height: line.preferred-height;
+    clip: true;
+    accessible-role: AccessibleRole.text;
+    accessible-label: text;
+    line := HorizontalLayout {
+        alignment: start; spacing: 0;
+        if root.runs.length == 0: plain-label := BodyText {
+            text: root.text; font-family: Theme.mono-family; font-size: Theme.caption-size;
+            color: root.foreground; overflow: elide; accessible-role: none;
+        }
+        for run in root.runs: Rectangle {
+            // Windows Cascadia Mono uses a 1200/2048 em cell; Japanese
+            // fullwidth runs use a full em. Keep fractional advances between runs.
+            width: root.runs.length > 1 ? run.text.character-count * Theme.caption-size
+                * (run.japanese ? 1 : 1200 / 2048) : run-label.preferred-width;
+            preferred-height: run-label.preferred-height;
+            run-label := BodyText {
+                // Align the Japanese run to the Latin baseline of the same line.
+                y: run.japanese ? -Theme.unit-1 : 0; height: parent.height; width: parent.width;
+                text: run.text; font-family: run.japanese ? Theme.mono-japanese-family : Theme.mono-family;
+                font-size: Theme.caption-size; font-weight: run.japanese ? 400 : Theme.body-weight;
+                color: root.foreground; accessible-role: none;
+            }
+        }
+    }
+}

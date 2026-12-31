@@ -1,0 +1,42 @@
+{
+  "id": "AC-07",
+  "covers": [
+    "R-OP-8"
+  ],
+  "title": "ジャーナルに書けない場合は発行せず理由を示す",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "failJournal",
+      "enabled": true
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": false,
+        "error": "journalUnavailable",
+        "locked": {
+          "vmstudio-a": false
+        },
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "cpu_percent": 0,
+  "cpus": 1,
+  "memory": {
+    "available_bytes": 466612224,
+    "cached_bytes": 11870208,
+    "free_bytes": 497053696,
+    "swap_total_bytes": 0,
+    "swap_used_bytes": 0,
+    "total_bytes": 542556160,
+    "used_bytes": 75943936
+  },
+  "name": "vmstudio-p20-1354-life",
+  "pressure": {
+    "cpu": {
+      "full_avg10": 0,
+      "full_avg300": 0,
+      "full_avg60": 0,
+      "full_total_us": 0,
+      "some_avg10": 0,
+      "some_avg300": 0,
+      "some_avg60": 0,
+      "some_total_us": 364578
+    },
+    "io": {
+      "full_avg10": 0,
+      "full_avg300": 0,
+      "full_avg60": 0,
+      "full_total_us": 16618,
+      "some_avg10": 0,
+      "some_avg300": 0,
+      "some_avg60": 0,
+      "some_total_us": 203662
+    },
+    "memory": {
+      "full_avg10": 0,
+      "full_avg300": 0,
+      "full_avg60": 0,
+      "full_total_us": 0,
+      "some_avg10": 0,
+      "some_avg300": 0,
+      "some_avg60": 0,
+      "some_total_us": 0
+    }
+  }
+}

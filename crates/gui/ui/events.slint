@@ -1,0 +1,57 @@
+import { BodyText } from "typography.slint";
+import { ReferenceButton } from "feedback.slint";
+import { Theme } from "theme.slint";
+
+export struct EventRow { time: string, operation: string, dest: string }
+
+export global EventView {
+    in property <[EventRow]> rows;
+    in property <bool> loaded;
+    in property <bool> busy;
+    in property <string> error;
+    callback refresh();
+}
+
+export component DeniedConnections inherits VerticalLayout {
+    in property <bool> interactive;
+    spacing: Theme.space-6;
+    HorizontalLayout {
+        spacing: Theme.space-10; cross-axis-alignment: center;
+        VerticalLayout {
+            BodyText { text: @tr("UI" => "Denied connections"); font-weight: 600; }
+            BodyText { text: @tr("UI" => "Up to 50 recent events"); color: Theme.text-secondary; font-size: Theme.caption-size; }
+        }
+        ReferenceButton {
+            text: @tr("UI" => "Refresh"); label: @tr("UI" => "Refresh denied connections");
+            enabled: root.interactive && !EventView.busy;
+            clicked => { EventView.refresh(); }
+        }
+    }
+    if EventView.error != "": BodyText {
+        text: @tr("UI" => "Couldn’t read denied connections. {0}", EventView.error);
+        color: Theme.destructive-text; wrap: word-wrap;
+    }
+    if !EventView.loaded && EventView.error == "": BodyText {
+        text: @tr("UI" => "Reading denied connections…"); color: Theme.text-secondary;
+    }
+    if EventView.loaded && EventView.rows.length == 0: BodyText {
+        text: @tr("UI" => "No records found. This does not tell you whether connections were allowed or denied.");
+        wrap: word-wrap;
+    }
+    for entry in EventView.rows: VerticalLayout {
+        spacing: Theme.unit-2;
+        Rectangle { height: Theme.unit-1; background: Theme.grid-line; }
+        BodyText { text: entry.time + "  ·  " + entry.operation; wrap: char-wrap;
+            color: Theme.text-secondary; font-size: Theme.caption-size; }
+        TextInput {
+            text: entry.dest; read-only: true; wrap: char-wrap;
+            font-family: Theme.text-family; font-size: Theme.body-size; font-weight: Theme.body-weight;
+            color: Theme.text-primary; selection-background-color: Theme.accent; selection-foreground-color: Theme.text-on-color;
+            accessible-label: entry.dest;
+        }
+    }
+    if EventView.loaded: BodyText {
+        text: @tr("UI" => "If a required destination is blocked, enter its host name under Additional destinations.");
+        wrap: word-wrap; color: Theme.text-secondary;
+    }
+}

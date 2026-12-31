@@ -1,0 +1,31 @@
+{
+  "id": "AC-01a",
+  "covers": [
+    "R-ST-3"
+  ],
+  "title": "CLI 不在は「0 台」と区別される",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": []
+  },
+  "steps": [
+    {
+      "do": "failList",
+      "kind": "missingCli"
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "listStatus": "missingCli"
+      }
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "listStatus": "empty"
+      }
+    }
+  ]
+}

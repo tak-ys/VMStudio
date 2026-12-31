@@ -1,0 +1,114 @@
+import { HelpButton, HelpTip } from "help.slint";
+import { BodyText } from "typography.slint";
+import { Theme } from "theme.slint";
+import { ReferenceButton as Button, TextBox } from "feedback.slint";
+
+import { RowInfo } from "models.slint";
+
+component GrowthField inherits VerticalLayout {
+    in property <string> label;
+    in property <string> reason;
+    in-out property <string> value;
+    spacing: Theme.space-4;
+    BodyText { text: root.label; }
+    if root.reason == "": TextBox { label: root.label; text <=> root.value; }
+    if root.reason != "": BodyText { text: root.value + " GiB"; color: Theme.text-secondary; }
+    if root.reason != "": BodyText { text: root.reason; wrap: word-wrap; font-size: Theme.caption-size; color: Theme.text-secondary; }
+}
+
+export enum ConfirmHelp { none, lock, journal }
+
+export component ConfirmationOverlay inherits FocusScope {
+    in property <string> title;
+    in property <string> target;
+    in property <[string]> paragraphs;
+    in property <string> action;
+    in property <bool> destructive;
+    in property <bool> branch;
+    in property <bool> grow;
+    in property <RowInfo> source;
+    in-out property <string> storage;
+    in-out property <string> overlay;
+    in property <ConfirmHelp> help;
+    private property <bool> has-help: branch || help != ConfirmHelp.none;
+    in property <string> name-error;
+    private property <bool> valid: name-error == "";
+    in-out property <string> child;
+    callback answer(bool);
+    private property <int> focus-child-request;
+    function first-field() { if root.branch { focus-child-request += 1; } else if root.has-help { help-button.focus(); } else { cancel.focus(); } }
+
+    capture-key-pressed(event) => {
+        if event.text == Key.Escape && HelpTip.message != "" { HelpTip.dismiss(); return accept; }
+        reject
+    }
+    key-pressed(event) => {
+        if event.text == Key.Escape { root.answer(false); return accept; }
+        if event.text == Key.Tab || event.text == Key.Backtab {
+            // The page behind the modal is disabled. Use the native tab order
+            // for the editable disk fields, Cancel and the enabled submit button.
+            if root.grow { return reject; }
+            let backwards = event.modifiers.shift || event.text == Key.Backtab;
+            if cancel.has-focus {
+                if backwards && root.has-help { help-button.focus(); }
+                else if submit.enabled { submit.focus(); } else { root.first-field(); }
+            } else if submit.has-focus {
+                if backwards { cancel.focus(); } else { root.first-field(); }
+            } else if root.has-help && help-button.has-focus {
+                if backwards && root.branch { root.first-field(); }
+                else if backwards && submit.enabled { submit.focus(); }
+                else { cancel.focus(); }
+            } else if root.branch && !backwards { help-button.focus(); }
+            else if backwards && submit.enabled { submit.focus(); } else { cancel.focus(); }
+            return accept;
+        }
+        reject
+    }
+    Rectangle { background: Theme.scrim; }
+    TouchArea { clicked => { root.answer(false); } }
+    panel := Rectangle {
+        width: min(root.width - 2 * Theme.space-16, Theme.dialog-content-width + 2 * (Theme.dialog-padding + Theme.unit-1));
+        height: min(root.height - 2 * Theme.space-16, content.preferred-height);
+        x: (root.width - self.width)/2; y: (root.height - self.height)/2;
+        border-radius: Theme.radius-8; border-width: Theme.unit-1; border-color: Theme.dialog-border; background: Theme.dialog-surface;
+        drop-shadow-color: Theme.overlay-shadow; drop-shadow-blur: Theme.overlay-shadow-blur; drop-shadow-offset-y: Theme.space-12;
+        TouchArea {}
+        content := VerticalLayout { padding: Theme.dialog-padding + Theme.unit-1; spacing: Theme.space-12;
+            HorizontalLayout { cross-axis-alignment: center; spacing: Theme.space-6;
+                BodyText { text: root.title; height: self.preferred-height <= Theme.dialog-heading-line + Theme.unit-1 ? Theme.dialog-heading-line : self.preferred-height; font-weight: 600; font-size: Theme.space-16; wrap: word-wrap; horizontal-stretch: 1; }
+                help-button := HelpButton { visible: root.has-help; enabled: root.has-help;
+                    label: root.branch ? @tr("UI" => "About branching") : root.help == ConfirmHelp.lock ? @tr("UI" => "About operation locks") : @tr("UI" => "About the operation journal");
+                    explanation: root.branch ? @tr("UI" => "Freeze the source VM and create another VM with the same contents. You can start or delete the source after you remove its branches.")
+                        : root.help == ConfirmHelp.lock ? @tr("UI" => "The lock prevents concurrent operations on this VM. Check that the previous operation has finished before releasing it.")
+                        : @tr("UI" => "VMStudio uses the operation journal to recover unfinished operations when it reopens. After you reset the journal, it can no longer track the operations in the backup.");
+                }
+            }
+            if root.target != "": BodyText {
+                text: root.target; min-height: Theme.dialog-line; wrap: char-wrap;
+            }
+            for paragraph in root.paragraphs: BodyText {
+                text: paragraph; min-height: Theme.dialog-line; color: Theme.ghost-icon; wrap: word-wrap;
+            }
+            if root.grow: VerticalLayout {
+                spacing: Theme.space-4;
+                GrowthField { label: @tr("UI" => "Data disk (GiB)"); value <=> root.storage; reason: root.source.storage.reason; }
+                GrowthField { label: @tr("UI" => "System disk (GiB)"); value <=> root.overlay; reason: root.source.overlay.reason; }
+                if !root.valid: BodyText { text: root.name-error; wrap: word-wrap; color: Theme.text-secondary; }
+            }
+            if root.branch: VerticalLayout {
+                spacing: Theme.space-4;
+                BodyText { text: @tr("UI" => "Name for the new VM"); }
+                input := TextBox { accessible-id: "confirm-name"; property <int> focus-request: root.focus-child-request;
+                    changed focus-request => { self.focus(); }
+                    label: @tr("UI" => "Name for the new VM"); text <=> root.child; init => { self.focus(); } }
+                if !root.valid: BodyText { text: root.name-error; wrap: word-wrap; color: Theme.destructive-text; }
+            }
+            VerticalLayout { padding-top: Theme.space-4;
+                dialog-actions := HorizontalLayout { alignment: end; spacing: Theme.space-8;
+                    cancel := Button { accessible-id: "confirm-cancel"; text: @tr("UI" => "Cancel"); outside-focus-ring: true; width: Theme.cancel-button-width; init => { if !root.branch { self.focus(); } } clicked => { root.answer(false); } }
+                    submit := Button { accessible-id: "confirm-submit"; text: root.action; primary: !root.destructive; destructive: root.destructive; reason: root.name-error; enabled: root.valid; clicked => { root.answer(true); } }
+                }
+            }
+        }
+    }
+}

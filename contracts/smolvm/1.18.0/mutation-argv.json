@@ -1,0 +1,8 @@
+{
+  "create_builtin_off": ["machine", "create", "--name", "vmstudio-a", "--cpus", "1", "--mem", "512"],
+  "create_builtin_on": ["machine", "create", "--name", "vmstudio-a", "--cpus", "2", "--mem", "768", "--net"],
+  "create_image_on": ["machine", "create", "--name", "vmstudio-a", "--image", "alpine:3.20", "--cpus", "1", "--mem", "512", "--net"],
+  "start": ["machine", "start", "--name", "vmstudio-a"],
+  "stop": ["machine", "stop", "--name", "vmstudio-a"],
+  "delete": ["machine", "delete", "--name", "vmstudio-a", "--force"]
+}

@@ -1,0 +1,20 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+// These pages have an outer 16 px margin. Put the overlay scrollbar in
+// that margin without narrowing the form or changing its hit targets.
+export component PageScroll inherits Rectangle {
+    in-out property <length> content-y <=> scroll.content-y;
+    vertical-stretch: 1;
+    scroll := ScrollView {
+        x: 0;
+        width: parent.width + Theme.space-12;
+        height: parent.height;
+        content-width: self.visible-width;
+        VerticalLayout {
+            padding-right: Theme.space-12;
+            alignment: start;
+            @children
+        }
+    }
+}

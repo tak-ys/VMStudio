@@ -1,0 +1,75 @@
+{
+  "id": "AC-08d",
+  "covers": [
+    "R-OP-8",
+    "R-REC-2",
+    "R-REC-3"
+  ],
+  "title": "再開の後に強制終了: 実行中の子の終了を待ち、再送しない",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "crashRestart",
+      "at": "afterResume"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": true,
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "locked": {
+          "vmstudio-a": true
+        },
+        "offered": {
+          "vmstudio-a": []
+        },
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    },
+    {
+      "do": "complete",
+      "vm": "vmstudio-a",
+      "outcome": "success",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Running"
+        },
+        "locked": {
+          "vmstudio-a": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "stop"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    }
+  ]
+}

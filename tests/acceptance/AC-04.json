@@ -1,0 +1,57 @@
+{
+  "id": "AC-04",
+  "covers": [
+    "R-OP-1"
+  ],
+  "title": "実行中の VM には 2 回目の操作を発行できず、別の VM は操作できる",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      },
+      {
+        "name": "vmstudio-b",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": true
+      }
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": false,
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-b",
+      "op": "start",
+      "expect": {
+        "dispatched": true,
+        "backendCalls": {
+          "vmstudio-b": 1
+        }
+      }
+    }
+  ]
+}

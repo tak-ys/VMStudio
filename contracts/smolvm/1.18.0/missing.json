@@ -1,0 +1,5 @@
+{
+  "code": 1,
+  "stdout": "",
+  "stderr": "Error: config operation failed: machine status: machine 'vmstudio-p0-1180-ff1670c2' not found\n"
+}

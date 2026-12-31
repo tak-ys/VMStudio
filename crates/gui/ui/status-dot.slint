@@ -1,0 +1,11 @@
+import { Theme } from "theme.slint";
+import { StatusTone } from "models.slint";
+
+export component StatusDot inherits Rectangle {
+    in property <StatusTone> tone;
+    background: tone == StatusTone.busy ? Theme.status-busy
+        : tone == StatusTone.running ? Theme.status-running
+        : tone == StatusTone.unknown ? Theme.status-unknown
+        : tone == StatusTone.created ? Theme.status-created : Theme.status-stopped;
+    width: Theme.status-dot-size; height: Theme.status-dot-size; border-radius: Theme.radius-4;
+}

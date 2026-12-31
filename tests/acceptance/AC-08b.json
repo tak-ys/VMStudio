@@ -1,0 +1,56 @@
+{
+  "id": "AC-08b",
+  "covers": [
+    "R-OP-8",
+    "R-REC-2"
+  ],
+  "title": "一時停止での起動の直後に強制終了: 所有を証明できない子は終了させず、ロックと Unknown を維持する",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "crashRestart",
+      "at": "afterSpawn"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": false,
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Unknown"
+        },
+        "locked": {
+          "vmstudio-a": true
+        },
+        "offered": {
+          "vmstudio-a": []
+        },
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[workspace]
+members = ["crates/domain", "crates/app", "crates/backend-sim", "crates/journal", "crates/proc-win", "crates/backend-smolvm", "crates/gui", "crates/gui-gallery"]
+resolver = "2"
+
+[workspace.package]
+license = "Apache-2.0"
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[workspace.dependencies]
+vmstudio-domain = { path = "crates/domain" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

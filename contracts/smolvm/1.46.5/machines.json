@@ -1,0 +1,98 @@
+{
+  "bound": {
+    "ls": [
+      {
+        "name": "vmstudio-bound",
+        "state": "created",
+        "network": true,
+        "cpus": 1,
+        "memory_mib": 256,
+        "credentials": [
+          {
+            "env_var": "VMSTUDIO_TEST_VALUE",
+            "hosts": [
+              "receiver.invalid"
+            ],
+            "name": "probe"
+          }
+        ],
+        "allowed_hosts": [
+          "=receiver.invalid"
+        ],
+        "block_private": [],
+        "branchable": false,
+        "parent_machine": null
+      }
+    ],
+    "status": {
+      "name": "vmstudio-bound",
+      "state": "created",
+      "network": true,
+      "cpus": 1,
+      "memory_mib": 256,
+      "credentials": [
+        {
+          "env_var": "VMSTUDIO_TEST_VALUE",
+          "hosts": [
+            "receiver.invalid"
+          ],
+          "name": "probe"
+        }
+      ],
+      "allowed_hosts": [
+        "=receiver.invalid"
+      ],
+      "block_private": [],
+      "branchable": false,
+      "parent_machine": null
+    }
+  },
+  "frozen": {
+    "ls": [
+      {
+        "name": "vmstudio-parent",
+        "state": "frozen",
+        "network": false,
+        "cpus": 1,
+        "memory_mib": 256,
+        "credentials": [],
+        "branchable": false,
+        "parent_machine": null
+      }
+    ],
+    "status": {
+      "name": "vmstudio-parent",
+      "state": "frozen",
+      "network": false,
+      "cpus": 1,
+      "memory_mib": 256,
+      "credentials": [],
+      "branchable": false,
+      "parent_machine": null
+    }
+  },
+  "child": {
+    "ls": [
+      {
+        "name": "vmstudio-child",
+        "state": "running",
+        "network": false,
+        "cpus": 1,
+        "memory_mib": 256,
+        "credentials": [],
+        "branchable": false,
+        "parent_machine": "vmstudio-parent"
+      }
+    ],
+    "status": {
+      "name": "vmstudio-child",
+      "state": "running",
+      "network": false,
+      "cpus": 1,
+      "memory_mib": 256,
+      "credentials": [],
+      "branchable": false,
+      "parent_machine": "vmstudio-parent"
+    }
+  }
+}

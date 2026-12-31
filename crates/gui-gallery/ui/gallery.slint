@@ -1,0 +1,98 @@
+import { SettingsPage } from "../../gui/ui/settings-page.slint";
+import { Theme } from "../../gui/ui/theme.slint";
+import { AboutSlint, ScrollView, Palette } from "std-widgets.slint";
+import { NetworkSwitch, ReferenceButton, IconButton, NavigationItem, InfoBar } from "../../gui/ui/feedback.slint";
+import { CheckpointItems, CheckpointRow } from "../../gui/ui/checkpoints.slint";
+import { Shell, Page, ListReadiness, RowInfo, StatusTone, TemplateRow, Draft, EditedFields, Issues } from "../../gui/ui/shell.slint";
+export { Shell, Page, ListReadiness, RowInfo, StatusTone, TemplateRow, Draft, EditedFields, Issues, CheckpointRow }
+
+export component Samples inherits Window {
+    preferred-width: 540px; preferred-height: 560px;
+    default-font-family: "Segoe UI Variable Text"; default-font-size: 14px;
+    background: #f9f9f9;
+    init => { Palette.color-scheme = ColorScheme.dark; }
+    in property <bool> unavailable;
+    in property <[CheckpointRow]> checkpoints;
+    public function focus-example(id: string) {
+        if id == "primary" { primary.focus(); }
+        if id == "secondary" { secondary.focus(); }
+        if id == "destructive" { destructive.focus(); }
+        if id == "icon" { icon.focus(); }
+        if id == "network" { network.focus(); }
+        if id == "navigation" { navigation.focus(); }
+    }
+    VerticalLayout { padding: 10px; spacing: 5px; alignment: start;
+        primary := ReferenceButton { text: "作成"; primary: true; enabled: !root.unavailable; }
+        secondary := ReferenceButton { text: "キャンセル"; enabled: !root.unavailable; }
+        destructive := ReferenceButton { text: "削除"; destructive: true; enabled: !root.unavailable; }
+        icon := IconButton { label: "更新"; glyph: Theme.icon-refresh; enabled: !root.unavailable; }
+        network := NetworkSwitch { text: "ネットワーク"; enabled: !root.unavailable; }
+        error-bar := InfoBar { heading: "VM の一覧を取得できませんでした。"; description: "smolvm の状態を確認してください。"; interactive: !root.unavailable; }
+        warning-bar := InfoBar { warning: true; heading: "操作ログの警告"; description: "操作ログを書き込めません。"; interactive: !root.unavailable; }
+        navigation := NavigationItem { label: "チェックポイント"; glyph: Theme.icon-history; enabled: !root.unavailable; }
+        checkpoint := CheckpointItems { rows: root.checkpoints; }
+    }
+}
+
+export struct Cell { label: string, picture: image, available: bool }
+export struct Group { label: string, cells: [Cell] }
+component SampleTile inherits Rectangle {
+    in property <Cell> cell;
+    callback inspect();
+    horizontal-stretch: 1; min-width: 190px; height: 100px;
+    border-radius: 4px; border-width: 1px; border-color: #ddd; background: white;
+    Text { x: 9px; y: 5px; text: root.cell.label; font-size: 12px; color: #555; }
+    if root.cell.available: Image {
+        source: root.cell.picture;
+        width: min(parent.width - 16px, self.source.width * 1px);
+        height: min(parent.height - 30px, self.source.height * 1px);
+        x: (parent.width - self.width) / 2; y: 24px + (parent.height - 30px - self.height) / 2;
+        image-fit: contain;
+    }
+    if !root.cell.available: Text { text: "―"; horizontal-alignment: center; vertical-alignment: center; }
+    TouchArea { enabled: root.cell.available; clicked => { root.inspect(); } }
+}
+
+export component Gallery inherits Window {
+    title: "VMStudio 部品カタログ"; preferred-width: 1140px; preferred-height: 780px;
+    min-width: 640px; min-height: 360px; default-font-family: "Segoe UI Variable Text";
+    in property <[Group]> groups;
+    callback inspect(string, image);
+    in-out property <length> scroll-y <=> scroll.content-y;
+    out property <length> page-height: scroll.visible-height;
+    out property <length> content-height: scroll.content-height;
+    VerticalLayout { padding: 12px; spacing: 8px;
+        Text { text: "部品カタログ"; font-size: 22px; font-weight: 600; }
+        Text { text: "各画像を選ぶと原寸で表示します。― はその部品にない状態です。"; wrap: word-wrap; }
+        scroll := ScrollView { content-width: self.visible-width;
+            VerticalLayout { padding: 4px; spacing: 14px; alignment: start;
+                for group in root.groups: VerticalLayout { spacing: 3px;
+                    Text { text: group.label; font-weight: 600; }
+                    for offset in [0, 3]: HorizontalLayout { spacing: 5px;
+                        for k in [0, 1, 2]: SampleTile {
+                            cell: group.cells[offset + k];
+                            inspect => { root.inspect(group.label + "・" + self.cell.label, self.cell.picture); }
+                        }
+                    }
+                }
+                AboutSlint {}
+            }
+        }
+    }
+}
+export component Detail inherits Window {
+    in property <string> heading;
+    title: heading;
+    in property <image> picture;
+    min-width: 160px; min-height: 70px; preferred-width: max(200px, picture.width * 1px + 24px);
+    preferred-height: max(80px, picture.height * 1px + 24px);
+    Image { x: 12px; y: 12px; width: parent.width - 24px; height: parent.height - 24px; source: root.picture; image-fit: contain; }
+}
+
+export component SampleSettings inherits Window {
+    in property <[TemplateRow]> templates;
+    in-out property <int> chosen: -1;
+    in property <bool> interactive: true;
+    init => { Palette.color-scheme = ColorScheme.dark; }
+    SettingsPage { simulation: true; templates: root.templates; chosen <=> root.chosen; interactive: root.interactive; }
+}

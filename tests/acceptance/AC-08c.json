@@ -1,0 +1,59 @@
+{
+  "id": "AC-08c",
+  "covers": [
+    "R-OP-8",
+    "R-REC-2"
+  ],
+  "title": "PID の記録の後・再開の前に強制終了: 一時停止中の自分の子を終了させ、通常に戻る",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "crashRestart",
+      "at": "afterPid"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": false,
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Stopped"
+        },
+        "locked": {
+          "vmstudio-a": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "state": "created",
+  "network": true,
+  "allowed_hosts": [
+    "python.org"
+  ],
+  "allowed_cidrs": [
+    "151.101.64.223/32",
+    "151.101.192.223/32",
+    "151.101.128.223/32",
+    "151.101.0.223/32"
+  ],
+  "block_private": []
+}

@@ -1,0 +1,170 @@
+{
+  "unrestricted": {
+    "ls": [
+      {
+        "name": "vmstudio-open",
+        "state": "running",
+        "network": true,
+        "credentials": [],
+        "cpus": 1,
+        "memory_mib": 256
+      }
+    ],
+    "status": {
+      "name": "vmstudio-open",
+      "state": "running",
+      "network": true,
+      "credentials": [],
+      "cpus": 1,
+      "memory_mib": 256
+    }
+  },
+  "exact": {
+    "ls": [
+      {
+        "name": "vmstudio-npm",
+        "state": "created",
+        "network": true,
+        "allowed_hosts": [
+          "=registry.npmjs.org"
+        ],
+        "block_private": [],
+        "credentials": [],
+        "cpus": 1,
+        "memory_mib": 256
+      }
+    ],
+    "status": {
+      "name": "vmstudio-npm",
+      "state": "created",
+      "network": true,
+      "allowed_hosts": [
+        "=registry.npmjs.org"
+      ],
+      "block_private": [],
+      "credentials": [],
+      "cpus": 1,
+      "memory_mib": 256
+    }
+  },
+  "suffix": {
+    "ls": [
+      {
+        "name": "vmstudio-suffixfixture",
+        "state": "created",
+        "network": true,
+        "allowed_hosts": [
+          "python.org"
+        ],
+        "block_private": [],
+        "credentials": [],
+        "cpus": 1,
+        "memory_mib": 256
+      }
+    ],
+    "status": {
+      "name": "vmstudio-suffixfixture",
+      "state": "created",
+      "network": true,
+      "allowed_hosts": [
+        "python.org"
+      ],
+      "block_private": [],
+      "credentials": [],
+      "cpus": 1,
+      "memory_mib": 256
+    }
+  },
+  "two": {
+    "ls": [
+      {
+        "name": "vmstudio-npm",
+        "state": "stopped",
+        "network": true,
+        "allowed_hosts": [
+          "=registry.npmjs.org",
+          "=pypi.org"
+        ],
+        "block_private": [],
+        "credentials": [],
+        "cpus": 1,
+        "memory_mib": 256
+      }
+    ],
+    "status": {
+      "name": "vmstudio-npm",
+      "state": "stopped",
+      "network": true,
+      "allowed_hosts": [
+        "=registry.npmjs.org",
+        "=pypi.org"
+      ],
+      "block_private": [],
+      "credentials": [],
+      "cpus": 1,
+      "memory_mib": 256
+    }
+  },
+  "off": {
+    "ls": [
+      {
+        "name": "vmstudio-npm",
+        "state": "stopped",
+        "network": false,
+        "credentials": [],
+        "cpus": 1,
+        "memory_mib": 256
+      }
+    ],
+    "status": {
+      "name": "vmstudio-npm",
+      "state": "stopped",
+      "network": false,
+      "credentials": [],
+      "cpus": 1,
+      "memory_mib": 256
+    }
+  },
+  "offRestart": {
+    "ls": [
+      {
+        "name": "vmstudio-npm",
+        "state": "running",
+        "network": false,
+        "credentials": [],
+        "cpus": 1,
+        "memory_mib": 256
+      }
+    ],
+    "status": {
+      "name": "vmstudio-npm",
+      "state": "running",
+      "network": false,
+      "credentials": [],
+      "cpus": 1,
+      "memory_mib": 256
+    }
+  },
+  "privateAfterRemoval": {
+    "ls": [
+      {
+        "name": "vmstudio-filter",
+        "state": "running",
+        "network": true,
+        "block_private": [],
+        "credentials": [],
+        "cpus": 1,
+        "memory_mib": 256
+      }
+    ],
+    "status": {
+      "name": "vmstudio-filter",
+      "state": "running",
+      "network": true,
+      "block_private": [],
+      "credentials": [],
+      "cpus": 1,
+      "memory_mib": 256
+    }
+  }
+}

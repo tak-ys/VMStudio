@@ -1,0 +1,10 @@
+[
+  {
+    "name": "vmstudio-q34",
+    "state": "created",
+    "cpus": 1,
+    "memory_mib": 256,
+    "network": true,
+    "credentials": []
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "id": "AC-03",
+  "covers": [
+    "R-OP-4"
+  ],
+  "title": "タイムアウト後は再送せず、CLI 終了までロックを維持する",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh"
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "start",
+      "expect": {
+        "dispatched": true,
+        "locked": {
+          "vmstudio-a": true
+        }
+      }
+    },
+    {
+      "do": "timeout",
+      "vm": "vmstudio-a",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Unknown"
+        },
+        "locked": {
+          "vmstudio-a": true
+        },
+        "offered": {
+          "vmstudio-a": []
+        },
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    },
+    {
+      "do": "refresh",
+      "vm": "vmstudio-a",
+      "expect": {
+        "locked": {
+          "vmstudio-a": true
+        },
+        "offered": {
+          "vmstudio-a": []
+        }
+      }
+    },
+    {
+      "do": "complete",
+      "vm": "vmstudio-a",
+      "outcome": "success",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Running"
+        },
+        "locked": {
+          "vmstudio-a": false
+        },
+        "offered": {
+          "vmstudio-a": [
+            "stop"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    }
+  ]
+}

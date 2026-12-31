@@ -1,0 +1,68 @@
+{
+  "id": "AC-09",
+  "covers": [
+    "R-OP-7",
+    "R-UI-1"
+  ],
+  "title": "削除は停止中の VM に提示され、事前照合の後に --force で一度だけ発行される",
+  "config": {
+    "deleteEnabled": true
+  },
+  "initial": {
+    "vms": [
+      {
+        "name": "vmstudio-a",
+        "state": "stopped"
+      },
+      {
+        "name": "vmstudio-b",
+        "state": "running"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "refresh",
+      "expect": {
+        "offered": {
+          "vmstudio-a": [
+            "start",
+            "delete"
+          ],
+          "vmstudio-b": [
+            "stop"
+          ]
+        }
+      }
+    },
+    {
+      "do": "request",
+      "vm": "vmstudio-a",
+      "op": "delete",
+      "expect": {
+        "dispatched": true,
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    },
+    {
+      "do": "complete",
+      "vm": "vmstudio-a",
+      "outcome": "success",
+      "expect": {
+        "display": {
+          "vmstudio-a": "Absent"
+        },
+        "offered": {
+          "vmstudio-a": [
+            "create"
+          ]
+        },
+        "backendCalls": {
+          "vmstudio-a": 1
+        }
+      }
+    }
+  ]
+}
