@@ -47,6 +47,7 @@ The screenshots use sample data.
 
 ## Design choices
 
+- VMStudio itself is meant to stay light. Idle memory has a 50 MB limit, and there's no WebView. Version 0.1.0 used about 46 MB when connected to smolvm 1.46.5 and about 49 MB with 50 sample VMs (private bytes on one development PC, not counting the VMs or smolvm). The executable is about 15 MB.
 - When VMStudio can't tell what state a VM is in, it says "Unknown" rather than guessing.
 - Before you delete or branch a VM, it tells you what will be lost or frozen.
 - VMStudio uses smolvm to manage VMs, so the same limits apply. It doesn't try to work around them.
